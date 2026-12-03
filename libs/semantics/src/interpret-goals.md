@@ -24,19 +24,34 @@ request form and an unspecified verb carries `predicate_status=missing`.
 
 A unique unambiguous native attachment from a matrix or reached dependent is
 cited in `dependent_relation`. Those dependents remain semantically unresolved.
-When several independent matrices are present, the outcome cites one
-`sem.syntax_goal_group` with `status=relationship_unresolved`. Each root's
-evidence includes only its own attached clauses. The group retains clauses with
-no verified path to any matrix. With a single root, other clauses are retained
-through `unresolved_clause` and unattached ones also have an
-`unattached_clause` citation. The evidence leaves the relationship between
-independent roots, utterance order, speaker intent, and meanings the
-formalizer did not encode open. Explicit clause coordination stays in the
-native syntax inventory.
+A top-level native coordination with at least two distinct clause conjuncts
+and an unowned imperative or interrogative form can support one composite
+hypothesis. The sole anchor on its `sem.request_goal` is the native
+`coordination`. The candidate distinguishes observed `request_form_clause` members
+from the unowned `matrix_form_clause` evidence that licenses the hypothesis.
+It cites all conjuncts and their unique clause dependencies in `scoped_clause`,
+the corresponding `dependent_relation` wires, and any structural links between
+members or from a uniquely owned nominal port to another nominal in
+`coordination_relation`. The coordinator's original conjunction stays on its
+native wire. The candidate records `status=partial`, `illocution=unknown`,
+and `activation=unresolved`. A2 leaves the semantic effect of conjunction,
+restriction, alternatives, and conditions open. Conjuncts remain evidence
+inside the composite hypothesis. An incoming relation to the group, an external owner of a
+member, shared conjuncts, external ellipsis, or mixed nominal/clause membership
+prevents this projection. Reported or quoted material is withheld when it has
+such explicit ownership. Quotation at an otherwise top-level group remains
+unresolved because native syntax lacks a quotation field.
+
+When several matrices or composites are present, the outcome cites one
+`sem.syntax_goal_group` with `status=relationship_unresolved`. The group retains
+clauses with no verified path to a root. Each candidate cites its scoped
+clauses. A single ordinary matrix also retains other clauses in
+`unresolved_clause` and flags unattached ones in `unattached_clause`.
+Per-clause projections require an ordinary clause anchor.
 
 `goal_hypotheses` means at least one root was emitted. `missing_syntax`
 means there are no native syntax wires. `no_licensed_goal` distinguishes
-an assistant turn from the absence of an independent request-form clause
+an assistant turn from the absence of a licensed native request form or coordination
 through its `reason` field.
 
 The native [conversation-role projection](conversation-roles.md) keeps

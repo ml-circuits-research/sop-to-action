@@ -16,9 +16,9 @@ const counters = () => ({
   conversations: 0, turns: 0, explicitTypedSelectionMatches: 0, rawTurnAttributeRejected: 0,
   suppliedPassageRejected: 0, forgedSpanRejected: 0, sameNativeClassificationWithoutIdentity: 0,
   outcomes: { goal_hypotheses: 0, no_licensed_goal: 0, missing_syntax: 0 },
-  roots: { imperative: 0, interrogative: 0 },
+  roots: { imperative: 0, interrogative: 0, coordinated: 0 },
   abstentions: { no_independent_request_form: 0, assistant_turn: 0, withCoordinatedRequestForms: 0 },
-  scope: { relationshipUnresolvedTurns: 0, missingPredicateRoots: 0, historicalRootsPreserved: 0, addedRoots: 0 },
+  scope: { compositeTurns: 0, compositeRequestForms: 0, changedHistoricalScopes: 0, relationshipUnresolvedTurns: 0, missingPredicateRoots: 0, historicalRootsPreserved: 0, addedRoots: 0 },
   syntax: { clauses: 0, multiClauseTurns: 0, requestForms: 0, eligibleRequestForms: 0, embeddedRequestForms: 0, coordinatedRequestForms: 0 },
   unresolvedAtLicensedRoots: { clauses: 0, requestFormClauses: 0, nativeDependentRelations: 0, unattachedClauses: 0 },
   unresolvedAtGroups: { unattachedClauses: 0, unattachedRequestForms: 0 },
@@ -39,8 +39,12 @@ function count(report, metrics) {
   report.sameNativeClassificationWithoutIdentity++;
   report.outcomes[metrics.status]++;
   for (const [family, count] of Object.entries(metrics.families)) report.roots[family] += count;
+  report.roots.coordinated += metrics.composites;
   if (metrics.reason) report.abstentions[metrics.reason]++;
   if (!metrics.roots && metrics.coordinatedRequestForms) report.abstentions.withCoordinatedRequestForms++;
+  report.scope.compositeTurns += Number(metrics.composites > 0);
+  report.scope.compositeRequestForms += metrics.compositeRequestForms;
+  report.scope.changedHistoricalScopes += Number(Boolean(metrics.historicalMatrix && metrics.composites));
   if (metrics.grouped) report.scope.relationshipUnresolvedTurns++;
   report.scope.missingPredicateRoots += metrics.missingPredicates;
   report.scope.historicalRootsPreserved += Number(Boolean(metrics.historicalMatrix));
@@ -96,6 +100,14 @@ for (const { pool, rows } of conversations) {
         const candidate = actual.circuit.get(field(root, 'candidate'));
         const scope = ['clause', 'form', 'observed_verb', 'illocution', 'unresolved_clause', 'dependent_relation', 'unattached_clause']
           .map(slot => attrValues(candidate, slot).sort());
+        if (metrics.composites) {
+          // A new sibling composite moves previously unattached clauses off
+          // the single matrix. Reconstruct that historical scope for its
+          // pinned digest; the current per-root scope was checked above.
+          const dependencies = new Set(attrValues(candidate, 'dependent_relation').map(id => field(actual.circuit.get(id), 'to')));
+          scope[4] = attrValues(actual.outcome, 'clause').filter(id => id !== metrics.historicalMatrix).sort();
+          scope[6] = scope[4].filter(id => !dependencies.has(id));
+        }
         singleMatrixDigest.update(JSON.stringify([ordinal, scope]) + '\n');
       }
     } catch (error) {

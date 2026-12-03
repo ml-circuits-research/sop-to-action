@@ -115,7 +115,7 @@ function projectHistory(priorFrames, current, original) {
 }
 
 /** Derive possible earlier mentions from independently supplied native frames. */
-export function projectParticipantOptions(source, { priorFrames = [], propertyOwners = false } = {}) {
+export function projectParticipantOptions(source, { priorFrames = [], propertyOwners = false, linkedLocalContexts = true } = {}) {
   const wrapped = source && Object.getOwnPropertyDescriptor(source, 'circuit');
   const circuit = wrapped ? dataValue(wrapped) : source;
   const input = dataArray(Array.isArray(circuit) ? circuit : own(circuit, 'wires'));
@@ -145,7 +145,9 @@ export function projectParticipantOptions(source, { priorFrames = [], propertyOw
   const base = interpretSyntaxSemanticGoals(originalInput);
   const original = base.circuit.wires;
   const [current] = base.circuit.byType('dialogue.current');
-  const available = propertyOwners ? [...catalog, ...propertyKnowledge] : catalog;
+  const participantKnowledge = linkedLocalContexts ? catalog : catalog.filter(wire =>
+    !attrFirst(wire, 'link') && attrFirst(wire, 'basis') !== 'evidence_linked_local_context');
+  const available = propertyOwners ? [...participantKnowledge, ...propertyKnowledge] : participantKnowledge;
   const executable = propertyOwners ? [...rules, ...propertyRules] : rules;
   const run = history => runGraphProgram([...original, ...history, ...available], executable, { addressScope: 'participant_options' })
     .wires.filter(({ type }) => outputTypes.has(type));

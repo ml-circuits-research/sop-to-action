@@ -1,0 +1,42 @@
+{
+  "officialTurns": 480,
+  "byPool": {
+    "mtbench": {
+      "turns": 160,
+      "turnsWithLinkedOptions": 2,
+      "direct": 2,
+      "proform": 1,
+      "history": 5,
+      "localBefore": 0,
+      "localAfter": 3
+    },
+    "arc": {
+      "turns": 100,
+      "turnsWithLinkedOptions": 0,
+      "direct": 0,
+      "proform": 0,
+      "history": 0,
+      "localBefore": 0,
+      "localAfter": 0
+    },
+    "ifeval": {
+      "turns": 220,
+      "turnsWithLinkedOptions": 0,
+      "direct": 0,
+      "proform": 0,
+      "history": 0,
+      "localBefore": 0,
+      "localAfter": 0
+    }
+  },
+  "maskedCase": {
+    "R02": {
+      "linked": 1,
+      "direct": 0,
+      "proform": 1,
+      "history": 2,
+      "localBefore": 0,
+      "localAfter": 1
+    }
+  }
+}

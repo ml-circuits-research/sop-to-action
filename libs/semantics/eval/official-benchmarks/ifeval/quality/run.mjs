@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { attrFirst as field, attrValues } from '../../../../../kernel/src/sop.mjs';
 import { interpretSemanticGoals } from '../../../../src/interpret-goals.mjs';
 import { readFixture } from '../../fixtures.mjs';
+import { scopedCandidates } from './scoped-candidates.mjs';
 
 const directory = new URL('../cases/', import.meta.url);
 const labelsFile = new URL('labels.json', import.meta.url);
@@ -11,29 +11,6 @@ const fixtureReceipt = new URL('../receipt.json', import.meta.url);
 const sourceSha256 = '6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2';
 const selectionSha256 = '3a7f055feebdddb30178b2d83ee65fc7b6944f6c38f849a45614a2bdb9abea4d';
 const digest = () => createHash('sha256');
-
-function scopedCandidates(interpretation) {
-  const { circuit, roots, outcome } = interpretation;
-  const turn = field(outcome, 'turn');
-  const byId = new Map(roots.map(root => [root.id, root]));
-  return circuit.byType('sem.response_constraint_candidate').map(wire => {
-    const group = circuit.get(field(wire, 'group'));
-    const source = field(wire, 'source');
-    const targets = attrValues(wire, 'target');
-    const members = attrValues(group, 'goal');
-    assert.equal(group?.id, field(outcome, 'goal_group'), 'Candidate group must belong to the current outcome');
-    assert.equal(group?.type, 'sem.syntax_goal_group');
-    assert.equal(field(group, 'status'), 'relationship_unresolved');
-    assert.equal(field(group, 'turn'), turn);
-    assert.ok(byId.has(source) && members.includes(source) && targets.length > 0);
-    assert.equal(new Set(targets).size, targets.length);
-    assert.ok(targets.every(id => id !== source && byId.has(id) && members.includes(id)));
-    assert.ok([source, ...targets].every(id => field(byId.get(id), 'turn') === turn));
-    assert.equal(field(byId.get(source), 'clause'), field(wire, 'clause'));
-    assert.equal(field(wire, 'scope'), targets.length === 1 ? 'single_possible_target' : 'multiple_possible_targets');
-    return { dimension: field(wire, 'dimension'), value: field(wire, 'value'), amount: field(wire, 'amount') };
-  });
-}
 
 function captureOutputs() {
   const files = readdirSync(directory).filter(name => name.endsWith('.md')).sort();
@@ -71,26 +48,32 @@ function groupFor(expected) {
 function score(outcomes, labels) {
   const all = metrics();
   const byFeature = { json_format: metrics(), number_paragraphs: metrics() };
+  const byEncoding = { sibling: metrics(), owned: metrics() };
   const seen = new Set();
   for (const { id, promptSha256, expected } of labels) {
     assert.ok(!seen.has(id), 'Repeated annotated IFEval case');
     seen.add(id);
     const actual = outcomes.get(id);
     assert.equal(actual?.promptDigest, promptSha256, 'Offline label must match the fixture hash');
-    const hit = actual.candidates.some(reading => reading.dimension === expected.dimension && reading.value === expected.value
-      && reading.amount === (expected.amount === undefined ? undefined : String(expected.amount)));
-    for (const counts of [all, byFeature[groupFor(expected)]]) {
+    const hit = reading => reading.dimension === expected.dimension && reading.value === expected.value
+      && reading.amount === (expected.amount === undefined ? undefined : String(expected.amount));
+    const record = (counts, candidates) => {
       counts.denominator++;
       counts.licensedGoals += Number(actual.licensedGoal);
-      counts.anyConstraints += Number(actual.candidates.length > 0);
-      counts.featureHits += Number(hit);
+      counts.anyConstraints += Number(candidates.length > 0);
+      counts.featureHits += Number(candidates.some(hit));
+    };
+    record(all, actual.candidates);
+    record(byFeature[groupFor(expected)], actual.candidates);
+    for (const [encoding, counts] of Object.entries(byEncoding)) {
+      record(counts, actual.candidates.filter(reading => reading.encoding === encoding));
     }
   }
   assert.equal(byFeature.json_format.denominator, 10);
   assert.equal(byFeature.number_paragraphs.denominator, 9);
   const unannotated = [...outcomes].filter(([id]) => !seen.has(id)).map(([, outcome]) => outcome);
   return {
-    all, byFeature,
+    all, byFeature, byEncoding,
     unannotated: {
       turns: unannotated.length,
       anyConstraints: unannotated.filter(outcome => outcome.candidates.length > 0).length,

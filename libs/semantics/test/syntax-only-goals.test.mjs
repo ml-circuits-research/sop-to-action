@@ -106,9 +106,13 @@ test('native reported and dependent clauses do not acquire independent roots', (
   assert.deepEqual(attrValues(candidate(competingOwners), 'dependent_relation'), []);
 });
 
-test('clause coordination stays unlicensed while nominal coordination remains native argument syntax', () => {
+test('clause coordination is one partial root while nominal coordination remains native argument syntax', () => {
   const joint = native(corpus(command, question, '@joined syntax.coordination conjunct=$command conjunct=$question conjunction="and"'));
-  assert.equal(field(joint.outcome, 'reason'), 'no_independent_request_form');
+  assert.equal(joint.roots.length, 1);
+  assert.equal(field(joint.roots[0], 'coordination'), 'joined');
+  assert.equal(field(joint.roots[0], 'clause'), undefined);
+  assert.equal(field(candidate(joint), 'activation'), 'unresolved');
+  assert.deepEqual(attrValues(candidate(joint), 'request_form_clause').sort(), ['command', 'question']);
   const nominal = native(corpus(command.replace('complement=$sensor', 'complement=$instruments'),
     '@meter syntax.nominal head="meter"', '@instruments syntax.coordination conjunct=$sensor conjunct=$meter conjunction="and"'));
   assert.equal(field(candidate(nominal), 'clause'), 'command');
@@ -136,4 +140,72 @@ test('the default consumes native syntax in an actual committed dialogue stage o
   const clean = native(selectNativeInput(semantics.wires));
   assert.throws(() => interpretSemanticGoals(semantics.wires), { name: 'TypeError', message: /at the syntax-only boundary/u });
   assert.equal(field(candidate(clean), 'clause'), 'command');
+});
+
+test('coordinated alternatives and restrictions retain their clause and relation witnesses without activation', () => {
+  const graph = corpus(command, question, description,
+    '@group syntax.coordination conjunct=$command conjunct=$question conjunction="or"',
+    '@guard syntax.relation from=$group to=$description marker="if"',
+    '@owner syntax.nominal head="lab"',
+    '@instrument syntax.relation from=$sensor to=$owner marker="of"');
+  const result = native(graph);
+  const hypothesis = candidate(result);
+  assert.equal(field(hypothesis, 'status'), 'partial');
+  assert.equal(field(hypothesis, 'activation'), 'unresolved');
+  assert.equal(field(hypothesis, 'illocution'), 'unknown');
+  assert.deepEqual(attrValues(hypothesis, 'scoped_clause').sort(), ['command', 'description', 'question']);
+  assert.deepEqual(attrValues(hypothesis, 'dependent_relation'), ['guard']);
+  assert.deepEqual(attrValues(hypothesis, 'coordination_relation'), ['instrument']);
+  assert.equal(field(result.goalCircuits[0].get('group'), 'conjunction'), 'or');
+  assert.equal(field(result.goalCircuits[0].get('guard'), 'marker'), 'if');
+  assert.deepEqual(interpretSemanticGoals(result.circuit).roots, result.roots);
+  const forged = result.circuit.wires.map(wire => wire.id === result.roots[0].id
+    ? { ...wire, attrs: { ...wire.attrs, clause: ['$command'] } } : wire);
+  assert.throws(() => interpretSemanticGoals(forged), /Invalid or conflicting syntax-only goal projection/u);
+});
+
+test('coordinated report, external attachment, shared clauses and missing scope stay conservative', () => {
+  const group = '@group syntax.coordination conjunct=$command conjunct=$question conjunction="and"';
+  for (const obstruction of [
+    '@report syntax.relation from=$description to=$group marker="that"',
+    '@subordinate syntax.relation from=$description to=$command marker="if"',
+    '@shared syntax.coordination conjunct=$question conjunct=$description',
+  ]) {
+    const result = native(corpus(command, question, description, group, obstruction));
+    assert.equal(result.roots.length, 0);
+  }
+  const portOwned = native(corpus(command, question, group,
+    '@reported syntax.clause form=declarative verb="quoted" complement=$group'));
+  assert.equal(portOwned.roots.length, 0);
+  const assistant = native(corpus(command, question, group,
+    '@current dialogue.current position=2 speaker=assistant'));
+  assert.equal(field(assistant.outcome, 'reason'), 'assistant_turn');
+  const internalReport = native(corpus(command, description,
+    '@group syntax.coordination conjunct=$description conjunct=$command',
+    '@report syntax.relation from=$description to=$command marker="that"'));
+  assert.equal(internalReport.roots.length, 0);
+  const nominalMixed = native(corpus(command, '@group syntax.coordination conjunct=$command conjunct=$sensor'));
+  assert.equal(nominalMixed.roots.length, 0);
+  const elliptical = native(corpus(command,
+    '@fragment syntax.clause form=fragment ellipsis=$command',
+    '@group syntax.coordination conjunct=$command conjunct=$fragment'));
+  assert.deepEqual(attrValues(candidate(elliptical), 'request_form_clause'), ['command']);
+  assert.deepEqual(attrValues(candidate(elliptical), 'scoped_clause').sort(), ['command', 'fragment']);
+});
+
+test('a composite and an independent question retain separate root slices and unresolved jointness', () => {
+  const result = native(corpus(command, question, description,
+    '@restriction syntax.clause form=imperative',
+    '@group syntax.coordination conjunct=$command conjunct=$restriction',
+    '@limit syntax.relation from=$command to=$restriction attachment=ambiguous'));
+  const compositeIndex = result.roots.findIndex(root => field(root, 'coordination') === 'group');
+  const matrixIndex = result.roots.findIndex(root => field(root, 'clause') === 'question');
+  assert.ok(compositeIndex >= 0 && matrixIndex >= 0);
+  assert.equal(field(result.circuit.get(field(result.outcome, 'goal_group')), 'status'), 'relationship_unresolved');
+  assert.equal(result.goalCircuits[compositeIndex].get('question'), null);
+  assert.equal(result.goalCircuits[matrixIndex].get('group'), null);
+  assert.equal(field(result.goalCircuits[compositeIndex].get('limit'), 'attachment'), 'ambiguous');
+  const composite = result.circuit.get(field(result.roots[compositeIndex], 'candidate'));
+  assert.deepEqual(attrValues(composite, 'request_form_clause').sort(), ['command', 'restriction']);
+  assert.deepEqual(attrValues(composite, 'matrix_form_clause'), ['command']);
 });

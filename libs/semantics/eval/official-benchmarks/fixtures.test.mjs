@@ -93,3 +93,36 @@ test('live fixture audit accepts a changed diagnostic count while explicit basel
   assert.deepEqual(replayFixture(fixture), observed);
   assert.throws(() => replayFixture(fixture, { verifyBaseline: true }), /differ from the saved baseline/u);
 });
+
+test('live official audit distinguishes a coordinated partial root from individual matrix roots', () => {
+  const [item] = captureFixtures(source(row('81', [
+    '@a syntax.clause form=imperative verb="prepare"',
+    '@b syntax.clause form=imperative verb="omit"',
+    '@group syntax.coordination conjunct=$a conjunct=$b conjunction="but"',
+  ].join('\n'))));
+  const current = evaluateFixture(item);
+  assert.equal(current.status, 'goal_hypotheses');
+  assert.deepEqual(current.matrices, []);
+  assert.deepEqual(current.coordinated, [{ coordination: 'group', status: 'partial', activation: 'unresolved' }]);
+  const { coordinated, ...priorObservation } = current;
+  const previous = { ...priorObservation, status: 'no_licensed_goal', reason: 'no_independent_request_form' };
+  const saved = readFixture('mtbench', '0001-01.md', renderFixture(item, previous));
+  assert.deepEqual(replayFixture(saved), current);
+  assert.throws(() => replayFixture(saved, { verifyBaseline: true }), /differ from the saved baseline/u);
+});
+
+test('live fixture counts include owned candidates without adding required fields to legacy baseline observations', () => {
+  const [item] = captureFixtures(source(row('81', [
+    '@write syntax.clause form=imperative verb="compose" complement=$content',
+    '@content syntax.nominal dependent="a" head="note"',
+    '@edge syntax.relation from=$write to=$format marker="in"',
+    '@format syntax.nominal head="CSV"',
+  ].join('\n'))));
+  const result = evaluateFixture(item);
+  assert.equal(result.responseConstraints, 0);
+  assert.ok(!Object.hasOwn(result, 'ownedResponseConstraints'));
+  const live = replayFixture({ item, result }, { verifyBaseline: true, includeOwned: true });
+  assert.equal(live.siblingResponseConstraints, 0);
+  assert.equal(live.ownedResponseConstraints, 1);
+  assert.equal(live.responseConstraints, 1);
+});

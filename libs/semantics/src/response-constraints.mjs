@@ -7,13 +7,14 @@ const catalog = parseSop(readFileSync(new URL('catalog.sop', directory), 'utf8')
 const rules = loadGraphRules(new URL('rules.sop', directory));
 
 export const responseConstraintType = 'sem.response_constraint_candidate';
+export const ownedResponseConstraintType = 'sem.owned_response_constraint_candidate';
 const inputTypes = new Set([
   'syntax.clause', 'syntax.nominal', 'syntax.relation', 'syntax.coordination',
-  'sem.request_goal', 'sem.syntax_goal_group',
+  'sem.request_goal', 'sem.syntax_goal_group', 'sem.coordinated_goal_candidate',
 ]);
 
 export function deriveResponseConstraints(wires) {
-  if (!wires.some(wire => wire.type === 'sem.syntax_goal_group')) return [];
+  if (!wires.some(wire => wire.type === 'sem.request_goal')) return [];
   const evidence = wires.filter(wire => inputTypes.has(wire.type));
   const ids = new Set(evidence.map(wire => wire.id));
   const policies = catalog.map(wire => {
@@ -23,5 +24,5 @@ export function deriveResponseConstraints(wires) {
     return id === wire.id ? wire : { ...wire, id };
   });
   return runGraphProgram([...evidence, ...policies], rules, { addressScope: 'response_constraints' })
-    .wires.filter(wire => wire.type === responseConstraintType);
+    .wires.filter(wire => wire.type === responseConstraintType || wire.type === ownedResponseConstraintType);
 }

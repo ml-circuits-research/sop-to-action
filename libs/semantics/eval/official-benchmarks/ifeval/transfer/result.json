@@ -1,0 +1,150 @@
+{
+  "snapshotSha256": "1d4fa17768bdaa2146a0ce1f41e82067230ed4aa6a4043fea32f36a9a3bbda5a",
+  "labelSha256": "3124ebd8d83ba20dbcf8ec6b065e7bf4840043bc1aebb7ad2431c3170dc4ea9f",
+  "data": {
+    "turns": 321,
+    "native": 307,
+    "withGoals": 302,
+    "multipleGoals": 217,
+    "anyScopedConstraints": 5
+  },
+  "features": {
+    "paragraph": {
+      "instances": 18,
+      "withGoal": 17,
+      "recovered": 2
+    },
+    "json": {
+      "instances": 7,
+      "withGoal": 7,
+      "recovered": 1
+    }
+  },
+  "observations": [
+    {
+      "id": "ifeval-143",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-371",
+      "feature": "json",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1082",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1137",
+      "feature": "json",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1236",
+      "feature": "paragraph",
+      "recovered": true
+    },
+    {
+      "id": "ifeval-1242",
+      "feature": "json",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1342",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1375",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1377",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1845",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-1858",
+      "feature": "paragraph",
+      "recovered": true
+    },
+    {
+      "id": "ifeval-1943",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2118",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2180",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2591",
+      "feature": "json",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2649",
+      "feature": "json",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2921",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2943",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-2977",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-3294",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-3315",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-3351",
+      "feature": "paragraph",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-3506",
+      "feature": "json",
+      "recovered": true
+    },
+    {
+      "id": "ifeval-3518",
+      "feature": "json",
+      "recovered": false
+    },
+    {
+      "id": "ifeval-3565",
+      "feature": "paragraph",
+      "recovered": false
+    }
+  ]
+}

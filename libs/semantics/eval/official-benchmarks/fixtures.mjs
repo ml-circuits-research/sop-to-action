@@ -171,7 +171,7 @@ function currentInput({ position, syntax }) {
   return [...syntax, { id, type: 'dialogue.current', attrs: { speaker: ['user'], position: [String(position)] } }];
 }
 
-export function evaluateFixture(item) {
+export function evaluateFixture(item, { includeOwned = false } = {}) {
   const input = currentInput(item.current);
   const priorFrames = item.prior.map(frame => ({ ...frame, id: item.pool + '/' + item.id + '/m' + frame.position }));
   const untouched = structuredClone({ input, priorFrames });
@@ -185,17 +185,26 @@ export function evaluateFixture(item) {
   assert.deepEqual(control.participantOptions, local(control), 'No context admits no historical options');
   assert.deepEqual(local(result), local(control), 'Context changed local options');
   const localPreference = interpretation => interpretation.participantPreferences
-    .filter(preference => field(preference, 'tier') === 'local_context');
+    .filter(preference => ['local_context', 'linked_local_context'].includes(field(preference, 'tier')));
   assert.deepEqual(localPreference(result), localPreference(control), 'Context changed local preferences');
   verifyContext(result, input, priorFrames);
   assert.deepEqual({ input, priorFrames }, untouched, 'Native evaluation mutated fixture input');
 
   const group = result.circuit.get(field(result.outcome, 'goal_group'));
+  const coordinated = result.roots.filter(root => field(root, 'coordination')).map(root => {
+    const candidate = result.circuit.get(field(root, 'candidate'));
+    return { coordination: field(root, 'coordination'), status: field(candidate, 'status'),
+      activation: field(candidate, 'activation') };
+  }).sort((a, b) => a.coordination.localeCompare(b.coordination));
+  const siblingResponseConstraints = result.responseConstraints.length;
+  const ownedResponseConstraints = result.ownedResponseConstraints.length;
+  const responseConstraints = includeOwned ? siblingResponseConstraints + ownedResponseConstraints : siblingResponseConstraints;
   return {
     policy,
     status: audited.status,
     reason: audited.reason ?? null,
-    matrices: result.roots.map(root => {
+    ...(coordinated.length && { coordinated }),
+    matrices: result.roots.filter(root => field(root, 'clause')).map(root => {
       const clause = field(root, 'clause');
       return { clause, form: field(result.circuit.get(clause), 'form') };
     }).sort((a, b) => a.clause.localeCompare(b.clause)),
@@ -206,13 +215,18 @@ export function evaluateFixture(item) {
     localOptions: local(result).length,
     historicalOptions: result.participantOptions.length - local(result).length,
     informationDemands: result.informationDemands.length,
-    responseConstraints: result.responseConstraints.length,
+    responseConstraints,
+    ...(includeOwned && { siblingResponseConstraints, ownedResponseConstraints }),
   };
 }
 
-export function replayFixture({ item, result }, { verifyBaseline = false } = {}) {
-  const current = evaluateFixture(item);
-  if (verifyBaseline) assert.deepEqual(current, result, 'Current observations differ from the saved baseline');
+export function replayFixture({ item, result }, { verifyBaseline = false, includeOwned = false } = {}) {
+  const current = evaluateFixture(item, { includeOwned });
+  if (verifyBaseline) {
+    const { siblingResponseConstraints, ownedResponseConstraints, ...legacy } = current;
+    assert.deepEqual({ ...legacy, responseConstraints: siblingResponseConstraints ?? current.responseConstraints }, result,
+      'Current observations differ from the saved baseline');
+  }
   return current;
 }
 
@@ -227,7 +241,7 @@ function loadCapture(pool) {
   return { items, provenance: { snapshot: digest(bytes), binding: capture.binding } };
 }
 
-function report(pool, entries, provenance, { partial = false } = {}) {
+function report(pool, entries, provenance, { partial = false, live = false } = {}) {
   assertShape(provenance, 'binding snapshot');
   assert.match(provenance.snapshot, sha, 'Invalid capture digest');
   checkBinding(provenance.binding);
@@ -237,6 +251,7 @@ function report(pool, entries, provenance, { partial = false } = {}) {
     roots: { imperative: 0, interrogative: 0 }, unresolvedGroups: 0, unresolvedClauses: 0, unattachedGroupClauses: 0,
     withParticipantSites: 0, participantSites: 0, withLocalOptions: 0, localOptions: 0,
     withHistoricalOptions: 0, historicalOptions: 0, informationDemands: 0, responseConstraints: 0,
+    ...(live && { siblingResponseConstraints: 0, ownedResponseConstraints: 0 }),
   };
   const byCategory = new Map();
   const hash = createHash('sha256');
@@ -267,9 +282,12 @@ function report(pool, entries, provenance, { partial = false } = {}) {
     counts.missingSyntax += Number(result.status === 'missing_syntax');
     counts.noLicensedGoal += Number(result.status === 'no_licensed_goal');
     counts.goalHypotheses += Number(result.status === 'goal_hypotheses');
-    counts.withGoals += Number(result.matrices.length > 0);
-    counts.withoutGoals += Number(result.matrices.length === 0);
-    counts.multiGoals += Number(result.matrices.length > 1);
+    const compositeCount = result.coordinated?.length ?? 0;
+    const rootCount = result.matrices.length + compositeCount;
+    if (compositeCount) counts.roots.coordinated = (counts.roots.coordinated ?? 0) + compositeCount;
+    counts.withGoals += Number(rootCount > 0);
+    counts.withoutGoals += Number(rootCount === 0);
+    counts.multiGoals += Number(rootCount > 1);
     counts.unresolvedGroups += Number(result.group === 'relationship_unresolved');
     counts.withParticipantSites += Number(result.participantSites > 0);
     counts.withLocalOptions += Number(result.localOptions > 0);
@@ -277,6 +295,10 @@ function report(pool, entries, provenance, { partial = false } = {}) {
     for (const key of ['unresolvedClauses', 'unattachedGroupClauses', 'participantSites', 'localOptions', 'historicalOptions',
       'informationDemands', 'responseConstraints']) {
       counts[key] += result[key];
+    }
+    if (live) {
+      counts.siblingResponseConstraints += result.siblingResponseConstraints;
+      counts.ownedResponseConstraints += result.ownedResponseConstraints;
     }
     for (const { form } of result.matrices) counts.roots[form]++;
     category.turns++;
@@ -343,13 +365,13 @@ function verifyPool(pool, capture, { percent, seed, verifyBaseline }) {
   const selected = sampled ? entries.filter(({ item }) => sampled.has(item.id)) : entries;
   const evaluated = selected.map(entry => {
     try {
-      return { ...entry, result: replayFixture(entry, { verifyBaseline }) };
+      return { ...entry, result: replayFixture(entry, { verifyBaseline, includeOwned: true }) };
     } catch (error) {
       throw new Error(pool + '/' + entry.filename + ': ' + error.message, { cause: error });
     }
   });
   return {
-    ...report(pool, evaluated, provenance, { partial }),
+    ...report(pool, evaluated, provenance, { partial, live: true }),
     baselineVerified: verifyBaseline,
     ...(partial && { sample: { percent, seed, selection: 'category and single/multi-turn' } }),
   };

@@ -37,14 +37,28 @@ export function scopedCandidates({ circuit, roots, outcome, goalCircuits }) {
     assert.equal(clause?.type, 'syntax.clause');
     assert.equal(operand?.type, 'syntax.nominal');
     assert.equal(owner?.type, 'syntax.nominal');
-    if (field(wire, 'scope') === 'inline') {
-      assert.equal(clause.id, field(root, 'clause'));
-      assert.ok(attrValues(clause, 'complement').includes(owner.id), 'Inline output must be a direct grammatical object');
+    const producer = slice.get(field(wire, 'producer'));
+    const scope = field(wire, 'scope');
+    const coordination = slice.get(field(root, 'coordination'));
+    assert.equal(producer?.type, 'syntax.clause');
+    if (coordination) assert.ok(attrValues(coordination, 'conjunct').includes(producer.id));
+    else assert.equal(producer.id, field(root, 'clause'));
+    if (scope === 'inline' || scope === 'coordinated') {
+      if (scope === 'inline') assert.equal(producer.id, clause.id);
+      else {
+        assert.equal(coordination?.type, 'syntax.coordination');
+        assert.ok(attrValues(coordination, 'conjunct').includes(clause.id) && clause.id !== producer.id);
+      }
+      assert.ok(attrValues(clause, 'complement').includes(owner.id), 'Output must be a direct grammatical object');
       assert.equal(relation?.type, 'syntax.relation');
-      assert.ok([clause.id, owner.id].includes(field(relation, 'from')), 'Inline evidence must attach to the matrix or its object');
+      assert.ok([clause.id, owner.id].includes(field(relation, 'from')), 'Format evidence must attach to the clause or its object');
       assert.equal(field(relation, 'to'), operand.id);
     } else {
-      assert.equal(field(wire, 'scope'), 'response_property');
+      assert.ok(['response_property', 'coordinated_property'].includes(scope));
+      if (scope === 'coordinated_property') {
+        assert.equal(coordination?.type, 'syntax.coordination');
+        assert.ok(attrValues(coordination, 'conjunct').includes(clause.id) && clause.id !== producer.id);
+      }
       assert.equal(field(clause, 'form'), 'declarative');
       assert.equal(field(clause, 'subject'), owner.id);
       assert.ok(attrValues(clause, 'complement').includes(operand.id), 'Property clause must own the native constraint operand');

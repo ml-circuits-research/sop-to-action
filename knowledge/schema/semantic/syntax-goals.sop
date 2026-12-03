@@ -37,3 +37,16 @@
 @sem.syntax_goal_group.goal core.slot of=sem.syntax_goal_group key=goal kind=ref type=sem.request_goal required=true many=true
 @sem.syntax_goal_group.unattached_clause core.slot of=sem.syntax_goal_group key=unattached_clause kind=ref type=syntax.clause many=true
 @sem.interpretation_outcome.goal_group core.slot of=sem.interpretation_outcome key=goal_group kind=ref type=sem.syntax_goal_group
+
+@sem.coordinated_goal_candidate core.type of=sem.coordinated_goal_candidate closed=true
+@sem.coordinated_goal_candidate.turn core.slot of=sem.coordinated_goal_candidate key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@sem.coordinated_goal_candidate.current core.slot of=sem.coordinated_goal_candidate key=current kind=ref type=dialogue.current
+@sem.coordinated_goal_candidate.coordination core.slot of=sem.coordinated_goal_candidate key=coordination kind=ref type=syntax.coordination required=true
+@sem.coordinated_goal_candidate.request_form_clause core.slot of=sem.coordinated_goal_candidate key=request_form_clause kind=ref type=syntax.clause required=true many=true
+@sem.coordinated_goal_candidate.matrix_form_clause core.slot of=sem.coordinated_goal_candidate key=matrix_form_clause kind=ref type=syntax.clause required=true many=true
+@sem.coordinated_goal_candidate.scoped_clause core.slot of=sem.coordinated_goal_candidate key=scoped_clause kind=ref type=syntax.clause required=true many=true
+@sem.coordinated_goal_candidate.dependent_relation core.slot of=sem.coordinated_goal_candidate key=dependent_relation kind=ref type=syntax.relation many=true
+@sem.coordinated_goal_candidate.coordination_relation core.slot of=sem.coordinated_goal_candidate key=coordination_relation kind=ref type=syntax.relation many=true
+@sem.coordinated_goal_candidate.status core.slot of=sem.coordinated_goal_candidate key=status kind=atom enum=partial required=true
+@sem.coordinated_goal_candidate.illocution core.slot of=sem.coordinated_goal_candidate key=illocution kind=atom enum=unknown required=true
+@sem.coordinated_goal_candidate.activation core.slot of=sem.coordinated_goal_candidate key=activation kind=atom enum=unresolved required=true

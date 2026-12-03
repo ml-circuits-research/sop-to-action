@@ -246,9 +246,66 @@ test('an isolated local statement supplies unordered topic options while multipl
   const reversed = interpretSemanticGoals(current(description, nominal, question, pronoun));
   assert.equal(field(reversed.participantOptions[0], 'nominal'), 'component');
   for (const extra of [
-    ['@relation syntax.relation from=$clause to=$context_clause marker="when"'],
+    ['@relation syntax.relation from=$clause to=$context_clause marker="that"'],
     ['@other syntax.clause form=declarative verb="shines" subject=$other_nominal', '@other_nominal syntax.nominal head="bulb"'],
   ]) {
     assert.deepEqual(interpretSemanticGoals(current(question, pronoun, description, nominal, ...extra)).participantOptions, []);
+  }
+});
+
+test('a unique native temporal dependency offers local candidates without suppressing historical ones', () => {
+  const input = current(
+    '@instruction syntax.clause form=imperative verb="adjust" complement=$referent',
+    '@referent syntax.nominal head="it"',
+    '@context.syntax syntax.clause form=declarative verb="warms" subject=$component',
+    '@component syntax.nominal head="radiator"',
+    '@edge syntax.relation from=$instruction to=$context.syntax marker="after"',
+  );
+  const result = interpretSemanticGoals(input, { priorFrames: [previous] });
+  const local = result.participantOptions.filter(option => field(option, 'source') === 'local');
+  assert.equal(local.length, 1);
+  assert.equal(field(local[0], 'nominal'), 'component');
+  assert.equal(field(local[0], 'context_relation'), 'edge');
+  const preference = preferenceByOption(result).get(local[0].id);
+  assert.equal(field(preference, 'tier'), 'linked_local_context');
+  assert.equal(field(preference, 'position'), undefined);
+  assert.equal(field(preference, 'latest_frame'), undefined);
+  assert.ok(result.participantOptions.some(option => field(option, 'source') === 'history'));
+  assert.deepEqual(interpretSemanticGoals(result.circuit, { priorFrames: [previous] }).circuit.wires, result.circuit.wires);
+  const forged = structuredClone(result.circuit.wires);
+  forged.find(wire => wire.id === local[0].id).attrs.context_relation = ['$component'];
+  assert.throws(() => interpretSemanticGoals(forged, { priorFrames: [previous] }), /replay/);
+});
+
+test('a conditional proform can use one sibling question as scoped context', () => {
+  const question = '@question syntax.clause form=interrogative verb="leaks" subject=$container';
+  const nominal = '@container syntax.nominal head="reservoir"';
+  const action = '@instruction syntax.clause form=imperative verb="inspect" complement=$referent';
+  const reference = '@referent syntax.nominal head="it"';
+  const fragment = '@fragment syntax.clause form=fragment modifier="so"';
+  const relation = '@condition syntax.relation from=$instruction to=$fragment marker="If"';
+  const result = interpretSemanticGoals(current(question, nominal, action, reference, fragment, relation), { priorFrames: [previous] });
+  const [option] = result.participantOptions.filter(row => field(row, 'source') === 'local');
+  assert.equal(field(option, 'nominal'), 'container');
+  assert.equal(field(option, 'context_relation'), 'condition');
+  assert.equal(field(option, 'clause'), 'question');
+  const site = result.circuit.get(field(option, 'site'));
+  const slice = result.goalCircuits.find(circuit => circuit.get(field(site, 'goal')));
+  assert.ok(slice.get('question'));
+  assert.equal(slice.byType('sem.request_goal').length, 1);
+  assert.equal(field(preferenceByOption(result).get(option.id), 'tier'), 'linked_local_context');
+
+  const adversarial = [
+    current(question, nominal, action, reference, fragment),
+    current(question, nominal, action, reference, fragment, relation + ' attachment=ambiguous'),
+    current(question, nominal, action, reference, fragment, relation + ' negation="not"'),
+    current(question, nominal, action, reference, fragment, relation, '@alternative syntax.relation from=$question to=$fragment marker="when"'),
+    current(question, nominal, action, reference, fragment.replace('"so"', '"otherwise"'), relation),
+    current(question, nominal, action, reference, fragment, relation, '@another syntax.clause form=interrogative verb="works"'),
+    current(question, nominal.replace('head="reservoir"', 'head="what"'), action, reference, fragment, relation),
+  ];
+  for (const input of adversarial) {
+    const options = interpretSemanticGoals(input, { priorFrames: [previous] }).participantOptions;
+    assert.ok(options.every(option => field(option, 'source') === 'history'));
   }
 });

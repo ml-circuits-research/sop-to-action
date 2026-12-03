@@ -26,10 +26,11 @@
 @sem.participant_option.current core.slot of=sem.participant_option key=current kind=ref type=dialogue.current
 @sem.participant_option.slot_policy core.slot of=sem.participant_option key=slot_policy kind=ref type=sem.participant_slot_policy required=true
 @sem.participant_option.context_policy core.slot of=sem.participant_option key=context_policy kind=ref type=sem.participant_context_policy required=true
+@sem.participant_option.context_relation core.slot of=sem.participant_option key=context_relation kind=ref type=syntax.relation
 
 @sem.participant_preference core.type of=sem.participant_preference closed=true
 @sem.participant_preference.option core.slot of=sem.participant_preference key=option kind=ref type=sem.participant_option required=true
-@sem.participant_preference.tier core.slot of=sem.participant_preference key=tier kind=atom enum=most_recent_history enum=earlier_history enum=local_context required=true
+@sem.participant_preference.tier core.slot of=sem.participant_preference key=tier kind=atom enum=most_recent_history enum=earlier_history enum=local_context enum=linked_local_context required=true
 @sem.participant_preference.policy core.slot of=sem.participant_preference key=policy kind=ref type=sem.participant_preference_policy required=true
 @sem.participant_preference.position core.slot of=sem.participant_preference key=position kind=integer min=1
 @sem.participant_preference.latest_frame core.slot of=sem.participant_preference key=latest_frame kind=ref type=sem.participant_frame
@@ -37,10 +38,13 @@
 @sem.participant_context_policy core.type of=sem.participant_context_policy closed=true
 @sem.participant_context_policy.source core.slot of=sem.participant_context_policy key=source kind=atom enum=history enum=local required=true
 @sem.participant_context_policy.form core.slot of=sem.participant_context_policy key=form kind=atom enum=imperative enum=declarative enum=interrogative many=true required=true
+@sem.participant_context_policy.link core.slot of=sem.participant_context_policy key=link kind=atom enum=native_dependency enum=conditional_proform
+@sem.participant_context_policy.marker core.slot of=sem.participant_context_policy key=marker kind=atom many=true
+@sem.participant_context_policy.proform core.slot of=sem.participant_context_policy key=proform kind=atom
 
 @sem.participant_preference_policy core.type of=sem.participant_preference_policy closed=true
 @sem.participant_preference_policy.source core.slot of=sem.participant_preference_policy key=source kind=atom enum=history enum=local required=true
-@sem.participant_preference_policy.basis core.slot of=sem.participant_preference_policy key=basis kind=atom enum=frame_position enum=independent_local_context required=true
+@sem.participant_preference_policy.basis core.slot of=sem.participant_preference_policy key=basis kind=atom enum=frame_position enum=independent_local_context enum=evidence_linked_local_context required=true
 
 @sem.participant_excluded_dependents core.type of=sem.participant_excluded_dependents closed=true
 @sem.participant_excluded_dependents.dependent core.slot of=sem.participant_excluded_dependents key=dependent kind=atom many=true required=true

@@ -23,7 +23,10 @@
 @participant.history.context sem.participant_context_policy source=history form=declarative form=interrogative form=imperative
 # Local clauses are context only when there is one independent statement.
 @participant.local.context sem.participant_context_policy source=local form=declarative
+@participant.local.dependency sem.participant_context_policy source=local form=declarative link=native_dependency marker=if marker=when marker=after marker=before marker=while
+@participant.local.conditional_proform sem.participant_context_policy source=local form=interrogative link=conditional_proform marker=if proform=so
 @participant.recency sem.participant_preference_policy source=history basis=frame_position
 @participant.local_scope sem.participant_preference_policy source=local basis=independent_local_context
+@participant.linked_local_scope sem.participant_preference_policy source=local basis=evidence_linked_local_context
 
 @participant.non_referential_modifiers sem.participant_excluded_dependents dependent=which dependent=what dependent=whose dependent=whichever dependent=whatever dependent=each dependent=every dependent=any dependent=all dependent=no dependent=many dependent=few dependent=several

@@ -43,7 +43,7 @@
 @participant.local_context graph.rule stage=1
   when="sem.syntax_goal_candidate id=?candidate current=?current clause=?matrix unattached_clause=?clause"
   when="ground.participant_matrix clause=?clause form=?form"
-  when="sem.participant_context_policy id=?policy source=local form=?form"
+  when="sem.participant_context_policy id=?policy source=local form=?form count.link=0"
   emit="ground.participant_local_context ref.current=?current ref.clause=?clause ref.policy=?policy"
 
 @participant.history_option graph.rule stage=2
@@ -60,6 +60,36 @@
   unless="ground.participant_local_context current=?current different.clause=?clause"
   when="ground.participant_eligible_slot clause=?clause nominal=?nominal slot=?slot policy=?slot_policy"
   emit="sem.participant_option ref.site=?site source=local ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot ref.slot_policy=?slot_policy ref.context_policy=?context_policy"
+
+# Scope is narrow: a native edge owned by this goal must link the two clauses.
+@participant.native_dependency_option graph.rule stage=2
+  when="sem.participant_site id=?site goal=?goal current=?current clause=?host"
+  when="sem.request_goal id=?goal candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate dependent_relation=?edge"
+  when="sem.participant_context_policy id=?context_policy source=local link=native_dependency form=?form marker=?marker"
+  when="syntax.relation id=?edge from=?host to=?clause count.marker=1 fold.marker=?marker count.negation=0 count.attachment=0"
+  unless="syntax.relation to=?clause different.id=?edge"
+  when="syntax.clause id=?clause form=?form count.ellipsis=0 count.negation=0"
+  when="ground.participant_eligible_slot clause=?clause nominal=?nominal slot=?slot policy=?slot_policy"
+  emit="sem.participant_option ref.site=?site source=local ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot ref.slot_policy=?slot_policy ref.context_policy=?context_policy ref.context_relation=?edge"
+
+# A conditional proform can point back to the other matrix proposition in a
+# two-goal group. This supplies a possible antecedent context, not a binding.
+@participant.conditional_proform_option graph.rule stage=2
+  when="sem.participant_site id=?site goal=?goal current=?current clause=?host"
+  when="sem.request_goal id=?goal turn=?turn candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate dependent_relation=?edge"
+  when="sem.syntax_goal_group turn=?turn count.goal=2 goal=?goal goal=?other"
+  when="sem.request_goal id=?other different.id=?goal turn=?turn clause=?clause"
+  when="sem.participant_context_policy id=?context_policy source=local link=conditional_proform form=?form marker=?marker proform=?proform"
+  when="syntax.relation id=?edge from=?host to=?fragment count.marker=1 fold.marker=?marker count.negation=0 count.attachment=0"
+  unless="syntax.relation from=?host fold.marker=?marker different.id=?edge"
+  unless="syntax.relation to=?fragment different.id=?edge"
+  when="syntax.clause id=?fragment form=fragment count.modifier=1 fold.modifier=?proform count.negation=0 count.complement=0 count.discourse=0 count.ellipsis=0"
+  when="ground.participant_matrix clause=?clause form=?form"
+  when="syntax.clause id=?clause count.negation=0"
+  when="ground.participant_eligible_slot clause=?clause nominal=?nominal slot=?slot policy=?slot_policy"
+  emit="sem.participant_option ref.site=?site source=local ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot ref.slot_policy=?slot_policy ref.context_policy=?context_policy ref.context_relation=?edge"
 
 @participant.history_position graph.rule stage=3
   when="sem.participant_option site=?site source=history frame=?frame"
@@ -91,6 +121,11 @@
   emit="sem.participant_preference ref.option=?option tier=earlier_history ref.policy=?policy position=?position ref.latest_frame=?latest"
 
 @participant.local_preference graph.rule stage=6
-  when="sem.participant_option id=?option source=local"
+  when="sem.participant_option id=?option source=local count.context_relation=0"
   when="sem.participant_preference_policy id=?policy source=local basis=independent_local_context"
   emit="sem.participant_preference ref.option=?option tier=local_context ref.policy=?policy"
+
+@participant.linked_local_preference graph.rule stage=6
+  when="sem.participant_option id=?option source=local context_relation=?relation"
+  when="sem.participant_preference_policy id=?policy source=local basis=evidence_linked_local_context"
+  emit="sem.participant_preference ref.option=?option tier=linked_local_context ref.policy=?policy"

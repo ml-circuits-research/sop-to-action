@@ -2,6 +2,12 @@
 
 The official-benchmark fixtures replay the native A2 semantic stage on input circuits from MT-Bench, IFEval and ARC-Challenge. The [MT-Bench](mtbench/README.md), [IFEval](ifeval/README.md) and [ARC-Challenge](arc/README.md) preparation notes document versions, sampling, attribution and source licenses.
 
+## Current A2 results
+
+On the same frozen A1 circuits, the updated A2 rules yield 135 goal-bearing turns on MT-Bench, 211 on IFEval and 73 on ARC-Challenge (419/480 overall). The 22 missing A1 readings are the same as in the first replay. Among the other 458 turns, 39 still lack a licensed A2 goal. These counts measure hypothesis availability. A composite root preserves its native coordination and leaves activation of its members open. [Updated stage measurements](current.json)
+
+IFEval response constraints recovered from 0/19 to 11/19 on the diagnostic panel. The improvement on the independently frozen 321 complementary requests is smaller, from 0/25 to 3/25. Twenty-two of the 25 independent feature instances still lack an exact match. [Diagnostic panel](ifeval/quality/receipt-expanded.json) · [Transfer panel](ifeval/transfer/result.json)
+
 ## First full replay
 
 | Source and receipt | Cases | User turns | Native syntax present | At least one A2 goal | Native syntax present, no goal | More than one goal |
@@ -11,7 +17,7 @@ The official-benchmark fixtures replay the native A2 semantic stage on input cir
 | [ARC-Challenge](arc/receipt.json) | 100 | 100 | 94 | 71 | 23 | 23 |
 | Total | 400 | 480 | 458 | 383 | 75 | 176 |
 
-Twenty-two requests have no native syntax. Retaining them measures the availability of an A2 input. Among the remaining 458, A2 projects a goal on 383 (83.6%). A goal can still attach to the wrong clause or omit a qualifier. IFEval provides an independent check on that distinction. Across its 220 turns the stage emits zero scoped response constraint candidates. The [feature panel](ifeval/quality/README.md) compares two expressible constraints against the publisher's annotations after the stage returns.
+Twenty-two requests have no native syntax. Retaining them measures the availability of an A2 input. Among the remaining 458, A2 projects a goal on 383 (83.6%). A goal can still attach to the wrong clause or omit a qualifier. IFEval provides an independent check on that distinction. Across its 220 turns the original stage emitted zero scoped response constraint candidates. The [feature panel](ifeval/quality/README.md) compares two expressible constraints against the publisher's annotations after the stage returns.
 
 One masked Sol review of nine structurally diverse turns judged one adequate, five partial and three misleading. The review covers small nonempty circuits and gives a diagnostic for future changes. [Panel evidence by wire](review/assessment.md)
 

@@ -31,3 +31,42 @@
 @response.list constraint.response_format head=list format=list
 @response.brevity constraint.response_style modifier=brief modifier=briefly modifier=short modifier=concisely modifier=concise style=brief
 @response.polarity constraint.response_choice first=yes second=no conjunction=or format=yes_no
+
+# Response-denoting complements permit rendering instructions to qualify the
+# answer, with the referent held open by the group.
+@response.packaging constraint.response_predicate verb=wrap verb=encode verb=render verb=serialize frame=anaphoric_output
+@response.style_predicate constraint.response_predicate verb=make frame=anaphoric_style
+@response.partition constraint.response_predicate verb=split verb=divide verb=separate frame=partition
+@response.partition_marker constraint.response_partition_marker marker=into
+@response.output_object constraint.response_output_object head=answer head=reply head=response head=output
+@response.output_determiner constraint.response_output_determiner word=the word=your word=this word=our
+@response.output_dependent constraint.response_output_dependent word=the word=your word=this word=our
+  word=entire word=whole word=complete word=final
+@response.focus_frame constraint.response_anchor marker=in head=particular bare=yes
+@response.exactness constraint.response_quantity_dependent word=exactly
+@response.yaml constraint.response_format head=yaml format=yaml
+@response.html constraint.response_format head=html format=html
+@response.xml constraint.response_format head=xml format=xml
+@response.json_compound constraint.response_format_compound word=json head=format head=object head=block head=document format=json
+@response.csv_compound constraint.response_format_compound word=csv head=format head=file head=document format=csv
+@response.markdown_compound constraint.response_format_compound word=markdown head=format format=markdown
+@response.yaml_compound constraint.response_format_compound word=yaml head=format head=document format=yaml
+@response.html_compound constraint.response_format_compound word=html head=format head=document format=html
+@response.xml_compound constraint.response_format_compound word=xml head=format head=document format=xml
+@response.plain_text constraint.response_format_compound word=plain head=text format=plain_text
+@response.bullets constraint.response_format_compound word=bullet head=points head=list format=bullet_list
+
+# A production predicate can own a representation or a length constraint
+# on the thing it asks the assistant to create or modify.
+@response.production constraint.response_production verb=write verb=compose verb=draft verb=create verb=generate
+  verb=produce verb=prepare verb=provide verb=deliver verb=present verb=list verb=summarize verb=describe
+  verb=explain verb=rewrite verb=expand verb=revise verb=answer
+@response.polite_modal constraint.response_polite_modal auxiliary=can auxiliary=could auxiliary=would subject=you
+@response.deontic_modal constraint.response_deontic_modal auxiliary=should auxiliary=must auxiliary=shall
+@response.exclusive constraint.response_exclusive modifier=just modifier=only modifier=solely
+@response.containment constraint.response_containment verb=contain verb=include verb=consist
+@response.existential constraint.response_existential verb=be subject=there
+@response.section constraint.response_unit head=section head=sections unit=section
+@response.stanza constraint.response_unit head=stanza head=stanzas unit=stanza
+@response.part constraint.response_unit head=part head=parts unit=part
+@response.layout_participle constraint.response_layout_participle verb=separated verb=delimited verb=divided

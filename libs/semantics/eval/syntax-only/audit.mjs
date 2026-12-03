@@ -6,6 +6,7 @@ const requestForms = new Set(['imperative', 'interrogative']);
 const inverseOwnership = [
   ['sem.request_goal', 'sem.participant_site', 'goal'],
   ['sem.request_goal', 'sem.information_demand', 'goal'],
+  ['sem.request_goal', 'sem.owned_response_constraint_candidate', 'goal'],
   ['sem.participant_site', 'sem.participant_option', 'site'],
   ['sem.participant_option', 'sem.participant_preference', 'option'],
   ['syntax.nominal', 'sem.conversation_role', 'nominal'],
@@ -80,7 +81,18 @@ function auditSlice(circuit, slice, root, group, siblingRoots) {
   if (group) check(!visited.has(group.id), 'native_root_cites_unresolved_group');
   for (const sibling of siblingRoots) {
     if (sibling.id === root.id) continue;
-    check(![sibling.id, field(sibling, 'candidate'), field(sibling, 'clause')].some(id => visited.has(id)), 'native_goal_cites_sibling');
+    const siblingClause = field(sibling, 'clause');
+    const linked = circuit.byType('sem.participant_option').some(option => {
+      if (!visited.has(option.id) || field(option, 'clause') !== siblingClause || field(option, 'source') !== 'local') return false;
+      const site = circuit.get(field(option, 'site'));
+      const policy = circuit.get(field(option, 'context_policy'));
+      const edge = field(option, 'context_relation');
+      return group && siblingRoots.length === 2 && field(site, 'goal') === root.id
+        && field(policy, 'link') === 'conditional_proform' && edge
+        && attrValues(circuit.get(field(root, 'candidate')), 'dependent_relation').includes(edge);
+    });
+    check(![sibling.id, field(sibling, 'candidate'), field(sibling, 'coordination')].some(id => visited.has(id))
+      && (!visited.has(siblingClause) || linked), 'native_goal_cites_sibling');
   }
 }
 
@@ -91,11 +103,28 @@ export function measure(input, result) {
   const clauseIDs = new Set(clauses.map(wire => wire.id));
   const relations = syntax.filter(wire => wire.type === 'syntax.relation');
   const incoming = new Set(relations.map(wire => field(wire, 'to')));
-  const coordinated = new Set(syntax.filter(wire => wire.type === 'syntax.coordination').flatMap(wire => attrValues(wire, 'conjunct')));
+  const coordinations = syntax.filter(wire => wire.type === 'syntax.coordination');
+  const coordinated = new Set(coordinations.flatMap(wire => attrValues(wire, 'conjunct')));
+  const byId = new Map(syntax.map(wire => [wire.id, wire]));
   const requests = clauses.filter(wire => requestForms.has(field(wire, 'form')));
   const eligible = requests.filter(wire => !field(wire, 'ellipsis') && !incoming.has(wire.id) && !coordinated.has(wire.id));
   const historicalMatrices = eligible.filter(wire => attrValues(wire, 'verb').length === 1);
   const assistant = input.some(wire => wire.type === 'dialogue.current' && field(wire, 'speaker') === 'assistant');
+  const composites = new Map();
+  if (!assistant) for (const anchor of coordinations) {
+    const members = new Set(attrValues(anchor, 'conjunct'));
+    if (members.size < 2 || [...members].some(id => !clauseIDs.has(id))
+      || coordinations.some(other => other.id !== anchor.id && attrValues(other, 'conjunct').some(id => members.has(id)))
+      || incoming.has(anchor.id)
+      || clauses.some(clause => ['subject', 'complement'].some(slot => attrValues(clause, slot).includes(anchor.id)))
+      || [...members].some(id => {
+        const owner = field(byId.get(id), 'ellipsis');
+        return owner && !members.has(owner);
+      })
+      || relations.some(edge => members.has(field(edge, 'to')) && !members.has(field(edge, 'from')) && field(edge, 'from') !== anchor.id)) continue;
+    const forms = requests.filter(wire => members.has(wire.id) && !field(wire, 'ellipsis') && attrValues(wire, 'verb').length <= 1);
+    if (forms.some(form => !incoming.has(form.id))) composites.set(anchor.id, { members, forms });
+  }
   const historicalMatrix = !assistant && historicalMatrices.length === 1 ? historicalMatrices[0].id : undefined;
   const archived = new Set(circuit.byType('sem.participant_frame').flatMap(frame => attrValues(frame, 'syntax')));
   check(isDeepStrictEqual(circuit.wires.filter(wire => nativeTypes.has(wire.type) && !archived.has(wire.id)), syntax),
@@ -103,8 +132,10 @@ export function measure(input, result) {
   check(selectNativeInput(input).every(wire => isDeepStrictEqual(circuit.get(wire.id), wire)), 'typed_native_input_changed');
   check(isDeepStrictEqual(circuit.byType('sem.interpretation_outcome'), [outcome]), 'native_outcome_inventory');
   check(isDeepStrictEqual(circuit.byType('sem.request_goal'), roots), 'native_root_inventory');
-  check(roots.length === goalCircuits.length && sameIDs(roots.map(root => field(root, 'clause')),
-    assistant ? [] : eligible.map(wire => wire.id)), 'native_root_cardinality_or_matrix');
+  check(roots.length === goalCircuits.length && roots.every(root => Boolean(field(root, 'clause')) !== Boolean(field(root, 'coordination')))
+    && sameIDs(roots.filter(root => field(root, 'clause')).map(root => field(root, 'clause')), assistant ? [] : eligible.map(wire => wire.id))
+    && sameIDs(roots.filter(root => field(root, 'coordination')).map(root => field(root, 'coordination')), composites.keys()),
+  'native_root_cardinality_or_anchor');
   check(!historicalMatrix || roots.some(root => field(root, 'clause') === historicalMatrix), 'prior_single_matrix_displaced');
   check(status === (!syntax.length ? 'missing_syntax' : roots.length ? 'goal_hypotheses' : 'no_licensed_goal')
     && field(outcome, 'status') === status, 'native_outcome_status');
@@ -134,6 +165,42 @@ export function measure(input, result) {
   for (const [index, root] of roots.entries()) {
     const matrix = circuit.get(field(root, 'clause'));
     const candidate = circuit.get(field(root, 'candidate'));
+    const composite = composites.get(field(root, 'coordination'));
+    if (composite) {
+      const anchor = field(root, 'coordination');
+      const { members, forms } = composite;
+      const ownedClauses = new Set(members);
+      const dependencies = new Set();
+      for (const seed of [anchor, ...members]) {
+        const closure = dependencyClosure(seed, clauseIDs, relations, coordinated);
+        for (const id of closure.ownedClauses) if (id !== anchor) ownedClauses.add(id);
+        for (const id of closure.edges) dependencies.add(id);
+      }
+      const related = relations.filter(edge => {
+        const source = field(edge, 'from');
+        const target = field(edge, 'to');
+        if (members.has(target) && (source === anchor || members.has(source))) return true;
+        if (byId.get(source)?.type !== 'syntax.nominal' || byId.get(target)?.type !== 'syntax.nominal') return false;
+        const owners = clauses.filter(clause => ['subject', 'complement'].some(slot => attrValues(clause, slot).includes(source)));
+        return owners.length === 1 && ownedClauses.has(owners[0].id);
+      });
+      check(candidate?.type === 'sem.coordinated_goal_candidate' && field(candidate, 'coordination') === anchor
+        && field(candidate, 'turn') === field(root, 'turn') && field(root, 'turn') === field(outcome, 'turn')
+        && field(candidate, 'status') === 'partial' && field(candidate, 'illocution') === 'unknown'
+        && field(candidate, 'activation') === 'unresolved', 'native_composite_provenance');
+      check(sameIDs(attrValues(candidate, 'request_form_clause'), forms.map(wire => wire.id))
+        && sameIDs(attrValues(candidate, 'matrix_form_clause'), forms.filter(wire => !incoming.has(wire.id)).map(wire => wire.id))
+        && sameIDs(attrValues(candidate, 'scoped_clause'), ownedClauses)
+        && sameIDs(attrValues(candidate, 'dependent_relation'), dependencies)
+        && sameIDs(attrValues(candidate, 'coordination_relation'), related.map(wire => wire.id)), 'native_composite_evidence');
+      for (const id of ownedClauses) {
+        check(!groupOwned.has(id), 'native_shared_clause_ownership');
+        groupOwned.add(id);
+      }
+      dependentRelations += dependencies.size;
+      auditSlice(circuit, goalCircuits[index], root, group, roots);
+      continue;
+    }
     const family = field(matrix, 'form');
     families[family]++;
     const verb = field(matrix, 'verb');
@@ -162,7 +229,7 @@ export function measure(input, result) {
   const groupUnattached = group ? clauses.filter(wire => !groupOwned.has(wire.id)) : [];
   if (group) check(sameIDs(attrValues(group, 'unattached_clause'), groupUnattached.map(wire => wire.id)), 'native_group_unattached_inventory');
   return { status, reason: field(outcome, 'reason'), families, historicalMatrix, roots: roots.length, grouped,
-    missingPredicates, clauses: clauses.length, requestForms: requests.length, eligible: eligible.length,
+    missingPredicates, composites: composites.size, compositeRequestForms: [...composites.values()].reduce((total, group) => total + group.forms.length, 0), clauses: clauses.length, requestForms: requests.length, eligible: eligible.length,
     embeddedRequestForms: requests.filter(wire => incoming.has(wire.id)).length,
     coordinatedRequestForms: requests.filter(wire => coordinated.has(wire.id)).length,
     unresolvedClauses, unresolvedRequestForms, dependentRelations, unattachedClauses,

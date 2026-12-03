@@ -6,6 +6,8 @@ The native archive contains a single BrainVSS reading or an explicit missing rea
 
 The prior interpreter at `e2e6c07` received syntax on 307 turns and produced goals on 280. It recovered zero of seven JSON annotations and zero of eighteen exact paragraph counts. The baseline includes the source hash, per-case observations and aggregate counts. [Prior strategy](baseline-e2e6c07.json) · [Frozen capture manifest](manifest.json)
 
+The expanded A2 rules produced goals on 302 of 321 turns. They recovered one of the seven JSON requirements and two of the eighteen exact paragraph counts. Five turns had at least one scoped constraint candidate of any kind. The diagnostic panel used during development recovered 11/19. [Independent result](result.json)
+
 Reproduce from the root of this repository. The first four commands prepare or refresh the archive. A normal evaluation needs only the last command and the checked-in archive.
 
 ```sh

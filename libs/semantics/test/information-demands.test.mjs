@@ -117,7 +117,8 @@ test('ambiguous, shared, quoted-like and non-governed forms do not supply a vari
 @coordinated syntax.clause form=interrogative verb="arrived" modifier="when"
 @joint syntax.coordination conjunct=$coordinated conjunct=$wrote conjunction="and"
 `);
-  assert.equal(result.roots.length, 2);
+  assert.deepEqual(result.roots.map(root => field(root, 'clause')).filter(Boolean).sort(), ['a', 'query']);
+  assert.deepEqual(result.roots.map(root => field(root, 'coordination')).filter(Boolean), ['joint']);
   assert.deepEqual(result.informationDemands, []);
 });
 

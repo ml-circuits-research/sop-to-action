@@ -29,7 +29,13 @@ export function verifyContext(result, currentWires, priorFrames) {
     const owner = result.circuit.get(field(site, 'goal'));
     assert.ok(result.roots.some(root => root.id === owner?.id), 'Site must belong to a current goal');
     const clause = result.circuit.get(field(site, 'clause'));
-    assert.ok(attrValues(clause, field(site, 'slot')).includes(field(site, 'nominal')), 'Site nominal lacks the given native port');
+    if (field(site, 'slot') === 'property_owner') {
+      const edge = result.circuit.get(field(site, 'relation'));
+      assert.equal(edge?.type, 'syntax.relation');
+      assert.equal(field(edge, 'to'), field(site, 'nominal'));
+    } else {
+      assert.ok(attrValues(clause, field(site, 'slot')).includes(field(site, 'nominal')), 'Site nominal lacks the given native port');
+    }
   }
   const current = new Set(currentWires.filter(wire => wire.type.startsWith('syntax.')).map(wire => wire.id));
   const options = new Map(result.participantOptions.map(option => [option.id, option]));
@@ -53,6 +59,34 @@ export function verifyContext(result, currentWires, priorFrames) {
       assert.equal(field(option, 'frame'), undefined, 'Local option unexpectedly cites an earlier frame');
       assert.equal(field(option, 'current'), field(site, 'current'), 'Local option changed turn');
       assert.ok(current.has(clause?.id) && current.has(nominal), 'Local option crossed the current reading');
+      const edgeId = field(option, 'context_relation');
+      const policy = result.circuit.get(field(option, 'context_policy'));
+      if (!edgeId) {
+        assert.equal(field(policy, 'link'), undefined);
+        continue;
+      }
+      assert.ok(current.has(edgeId));
+      const edge = result.circuit.get(edgeId);
+      assert.equal(edge.type, 'syntax.relation');
+      assert.equal(field(edge, 'from'), field(site, 'clause'));
+      assert.ok(attrValues(policy, 'marker').includes(field(edge, 'marker').toLowerCase()));
+      const host = result.circuit.get(field(site, 'goal'));
+      const hostCandidate = result.circuit.get(field(host, 'candidate'));
+      assert.ok(attrValues(hostCandidate, 'dependent_relation').includes(edgeId));
+      if (field(policy, 'link') === 'conditional_proform') {
+        const source = result.roots.find(goal => field(goal, 'clause') === clause.id && goal.id !== field(site, 'goal'));
+        assert.ok(source);
+        const group = result.circuit.byType('sem.syntax_goal_group').find(group =>
+          attrValues(group, 'goal').length === 2 && attrValues(group, 'goal').includes(source.id)
+          && attrValues(group, 'goal').includes(field(site, 'goal')));
+        assert.ok(group);
+        const fragment = result.circuit.get(field(edge, 'to'));
+        assert.equal(field(fragment, 'form'), 'fragment');
+        assert.equal(field(fragment, 'modifier').toLowerCase(), field(policy, 'proform'));
+      } else {
+        assert.equal(field(policy, 'link'), 'native_dependency');
+        assert.equal(field(edge, 'to'), clause.id);
+      }
     }
   }
   const ranked = new Set();
@@ -61,7 +95,7 @@ export function verifyContext(result, currentWires, priorFrames) {
     assert.ok(option && !ranked.has(option.id), 'Preference lacks one unique option');
     ranked.add(option.id);
     if (field(option, 'source') === 'local') {
-      assert.equal(field(preference, 'tier'), 'local_context');
+      assert.equal(field(preference, 'tier'), field(option, 'context_relation') ? 'linked_local_context' : 'local_context');
       assert.equal(field(preference, 'latest_frame'), undefined);
       assert.equal(field(preference, 'position'), undefined);
       continue;

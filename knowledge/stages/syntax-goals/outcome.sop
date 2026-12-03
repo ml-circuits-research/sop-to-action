@@ -6,7 +6,7 @@
 
 @syntax_goals.no_matrix graph.rule
   when="sem.interpretation_outcome id=?outcome turn=?turn status=no_licensed_goal"
-  unless="ground.syntax_goal_matrix turn=?turn"
+  unless="ground.syntax_goal_anchor turn=?turn"
   unless="ground.syntax_goal_input turn=?turn speaker=assistant"
   update="sem.interpretation_outcome at=?outcome reason=no_independent_request_form"
 

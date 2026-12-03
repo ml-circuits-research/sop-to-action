@@ -41,9 +41,10 @@
 @sem.command_preferred_frame.preference core.slot of=sem.command_preferred_frame key=preference kind=ref type=sem.command_frame_preference required=true
 
 @sem.request_goal core.type of=sem.request_goal closed=true
-@sem.request_goal.candidate core.slot of=sem.request_goal key=candidate kind=ref type=sem.command_candidate type=sem.question_candidate type=sem.governing_request type=sem.syntax_goal_candidate required=true
+@sem.request_goal.candidate core.slot of=sem.request_goal key=candidate kind=ref type=sem.command_candidate type=sem.question_candidate type=sem.governing_request type=sem.syntax_goal_candidate type=sem.coordinated_goal_candidate required=true
 @sem.request_goal.turn core.slot of=sem.request_goal key=turn kind=ref type=turn.input type=turn.syntax_input required=true
-@sem.request_goal.clause core.slot of=sem.request_goal key=clause kind=ref type=syntax.clause required=true
+@sem.request_goal.clause core.slot of=sem.request_goal key=clause kind=ref type=syntax.clause
+@sem.request_goal.coordination core.slot of=sem.request_goal key=coordination kind=ref type=syntax.coordination
 @sem.request_goal.port core.slot of=sem.request_goal key=port kind=ref type=sem.command_port many=true
 @sem.request_goal.attachment core.slot of=sem.request_goal key=attachment kind=ref type=sem.command_attachment many=true
 @sem.request_goal.frame core.slot of=sem.request_goal key=frame kind=ref type=sem.command_frame_candidate many=true

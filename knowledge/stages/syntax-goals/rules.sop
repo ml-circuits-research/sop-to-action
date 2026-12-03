@@ -21,7 +21,6 @@
 # A unique native attachment is evidence about structure, not illocution.
 @syntax_goals.edge graph.rule
   when="syntax.relation id=?edge from=?parent to=?child count.attachment=0"
-  when="syntax.clause id=?parent"
   when="syntax.clause id=?child different.id=?parent"
   unless="syntax.relation to=?child different.id=?edge"
   unless="syntax.coordination conjunct=?child"
@@ -36,47 +35,48 @@
   when="ground.syntax_goal_edge parent=?parent child=?child relation=?edge"
   emit="ground.syntax_goal_reached ref.turn=?turn ref.matrix=?matrix ref.clause=?child ref.relation=?edge"
 
-@syntax_goals.unattached graph.rule stage=2
-  when="ground.syntax_goal_matrix id=?owner turn=?turn clause=?matrix"
+@syntax_goals.unattached graph.rule stage=4
+  when="ground.syntax_goal_matrix turn=?turn clause=?matrix"
   when="syntax.clause id=?clause different.id=?matrix"
   unless="ground.syntax_goal_reached turn=?turn matrix=?matrix clause=?clause"
-  unless="ground.syntax_goal_matrix turn=?turn different.id=?owner"
+  unless="ground.syntax_goal_multiple turn=?turn"
   emit="ground.syntax_goal_unattached ref.turn=?turn ref.matrix=?matrix ref.clause=?clause"
 
-@syntax_goals.multiple graph.rule stage=2
+@syntax_goals.multiple graph.rule stage=3
   when="ground.syntax_goal_input turn=?turn"
-  collect="ground.syntax_goal_matrix turn=?turn min_count=2 as=?matrices"
+  collect="ground.syntax_goal_anchor turn=?turn min_count=2 as=?anchors"
   emit="ground.syntax_goal_multiple ref.turn=?turn"
 
 # When several independent forms are present, a candidate retains its own
 # reachable clauses. Unattached context belongs to the turn, not each root.
-@syntax_goals.unclaimed graph.rule stage=2
+@syntax_goals.unclaimed graph.rule stage=3
   when="ground.syntax_goal_input turn=?turn"
   when="syntax.clause id=?clause"
   unless="ground.syntax_goal_reached turn=?turn clause=?clause"
+  unless="ground.syntax_goal_coordinated_reached turn=?turn clause=?clause"
   emit="ground.syntax_goal_unclaimed ref.turn=?turn ref.clause=?clause"
 
-@syntax_goals.partial_owned_single graph.rule stage=2
-  when="ground.syntax_goal_matrix id=?owner turn=?turn clause=?matrix count.verb=0"
+@syntax_goals.partial_owned_single graph.rule stage=4
+  when="ground.syntax_goal_matrix turn=?turn clause=?matrix count.verb=0"
   when="syntax.clause id=?clause different.id=?matrix"
-  unless="ground.syntax_goal_matrix turn=?turn different.id=?owner"
+  unless="ground.syntax_goal_multiple turn=?turn"
   emit="ground.syntax_goal_partial_owned ref.turn=?turn ref.matrix=?matrix ref.clause=?clause"
 
-@syntax_goals.partial_owned_many graph.rule stage=2
+@syntax_goals.partial_owned_many graph.rule stage=3
   when="ground.syntax_goal_matrix turn=?turn clause=?matrix count.verb=0"
   when="ground.syntax_goal_reached turn=?turn matrix=?matrix clause=?clause different.clause=?matrix"
   emit="ground.syntax_goal_partial_owned ref.turn=?turn ref.matrix=?matrix ref.clause=?clause"
 
-@syntax_goals.candidate graph.rule stage=3
+@syntax_goals.candidate graph.rule stage=5
   when="ground.syntax_goal_input turn=?turn all.current=?current"
-  when="ground.syntax_goal_matrix id=?matrix turn=?turn clause=?clause form=?form verb=?verb"
-  unless="ground.syntax_goal_matrix turn=?turn different.id=?matrix"
+  when="ground.syntax_goal_matrix turn=?turn clause=?clause form=?form verb=?verb"
+  unless="ground.syntax_goal_multiple turn=?turn"
   collect="syntax.clause different.id=?clause as=?unresolved"
   collect="ground.syntax_goal_unattached turn=?turn matrix=?clause project=clause as=?unattached"
   collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=relation as=?relations"
   emit="sem.syntax_goal_candidate ref.turn=?turn refs.current=?current ref.clause=?clause form=?form string.observed_verb=?verb illocution=unknown refs.unresolved_clause=?unresolved refs.unattached_clause=?unattached refs.dependent_relation=?relations"
 
-@syntax_goals.candidate_multiple graph.rule stage=3
+@syntax_goals.candidate_multiple graph.rule stage=5
   when="ground.syntax_goal_input turn=?turn all.current=?current"
   when="ground.syntax_goal_multiple turn=?turn"
   when="ground.syntax_goal_matrix turn=?turn clause=?clause form=?form verb=?verb"
@@ -84,7 +84,7 @@
   collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=relation as=?relations"
   emit="sem.syntax_goal_candidate ref.turn=?turn refs.current=?current ref.clause=?clause form=?form string.observed_verb=?verb illocution=unknown refs.unresolved_clause=?unresolved refs.dependent_relation=?relations"
 
-@syntax_goals.candidate_partial graph.rule stage=3
+@syntax_goals.candidate_partial graph.rule stage=5
   when="ground.syntax_goal_input turn=?turn all.current=?current"
   when="ground.syntax_goal_matrix turn=?turn clause=?clause form=?form count.verb=0"
   collect="ground.syntax_goal_partial_owned turn=?turn matrix=?clause project=clause as=?unresolved"
@@ -92,6 +92,123 @@
   collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=relation as=?relations"
   emit="sem.syntax_goal_candidate ref.turn=?turn refs.current=?current ref.clause=?clause form=?form predicate_status=missing illocution=unknown refs.unresolved_clause=?unresolved refs.unattached_clause=?unattached refs.dependent_relation=?relations"
 
-@syntax_goals.goal graph.rule stage=4
+@syntax_goals.goal graph.rule stage=6
   when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause"
   emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause"
+
+# Native coordination is one partial hypothesis. No conjunct inherits force
+# from another and no coordinator is lowered to logical AND/OR.
+@syntax_goals.coordinated_member graph.rule
+  when="syntax.coordination id=?coordination conjunct=?clause"
+  when="syntax.clause id=?clause"
+  emit="ground.syntax_goal_coordinated_member ref.coordination=?coordination ref.clause=?clause"
+
+@syntax_goals.coordinated_nonclause graph.rule stage=1
+  when="syntax.coordination id=?coordination conjunct=?member"
+  unless="ground.syntax_goal_coordinated_member coordination=?coordination clause=?member"
+  emit="ground.syntax_goal_coordination_block ref.coordination=?coordination"
+
+@syntax_goals.coordinated_shared_member graph.rule stage=1
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?clause"
+  when="ground.syntax_goal_coordinated_member different.coordination=?coordination clause=?clause"
+  emit="ground.syntax_goal_coordination_block ref.coordination=?coordination"
+
+@syntax_goals.coordinated_external_owner graph.rule stage=1
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?clause"
+  when="syntax.relation to=?clause from=?owner different.from=?coordination"
+  unless="ground.syntax_goal_coordinated_member coordination=?coordination clause=?owner"
+  emit="ground.syntax_goal_coordination_block ref.coordination=?coordination"
+
+@syntax_goals.coordinated_external_ellipsis graph.rule stage=1
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?clause"
+  when="syntax.clause id=?clause ellipsis=?owner"
+  unless="ground.syntax_goal_coordinated_member coordination=?coordination clause=?owner"
+  emit="ground.syntax_goal_coordination_block ref.coordination=?coordination"
+
+@syntax_goals.coordinated_request_form graph.rule stage=1
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?clause"
+  when="syntax.clause id=?clause inside.form=\"imperative interrogative\" count.ellipsis=0 range.count.verb=\"0 1\""
+  emit="ground.syntax_goal_coordinated_form ref.coordination=?coordination ref.clause=?clause"
+
+@syntax_goals.coordinated_matrix_form graph.rule stage=1
+  when="ground.syntax_goal_coordinated_form coordination=?coordination clause=?clause"
+  unless="syntax.relation to=?clause"
+  emit="ground.syntax_goal_coordinated_matrix_form ref.coordination=?coordination ref.clause=?clause"
+
+@syntax_goals.coordinated_anchor graph.rule stage=2
+  when="ground.syntax_goal_input turn=?turn"
+  when="ground.syntax_goal_coordinated_matrix_form coordination=?coordination clause=?request"
+  when="ground.syntax_goal_coordinated_member coordination=?coordination different.clause=?request"
+  unless="ground.syntax_goal_input speaker=assistant"
+  unless="ground.syntax_goal_coordination_block coordination=?coordination"
+  unless="syntax.relation to=?coordination"
+  unless="syntax.clause subject=?coordination"
+  unless="syntax.clause complement=?coordination"
+  emit="ground.syntax_goal_anchor ref.turn=?turn ref.anchor=?coordination ref.coordination=?coordination"
+
+@syntax_goals.matrix_anchor graph.rule stage=1
+  when="ground.syntax_goal_matrix turn=?turn clause=?clause"
+  emit="ground.syntax_goal_anchor ref.turn=?turn ref.anchor=?clause"
+
+@syntax_goals.coordinated_seed graph.rule stage=2
+  when="ground.syntax_goal_anchor turn=?turn coordination=?coordination"
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?clause"
+  emit="ground.syntax_goal_coordinated_reached ref.turn=?turn ref.coordination=?coordination ref.clause=?clause"
+
+@syntax_goals.coordinated_group_edge graph.rule stage=2
+  when="ground.syntax_goal_anchor turn=?turn coordination=?coordination"
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?child"
+  when="syntax.relation id=?relation from=?coordination to=?child"
+  emit="ground.syntax_goal_coordinated_relation ref.coordination=?coordination ref.relation=?relation"
+
+@syntax_goals.coordinated_internal_edge graph.rule stage=2
+  when="ground.syntax_goal_anchor coordination=?coordination"
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?parent"
+  when="ground.syntax_goal_coordinated_member coordination=?coordination clause=?child"
+  when="syntax.relation id=?relation from=?parent to=?child"
+  emit="ground.syntax_goal_coordinated_relation ref.coordination=?coordination ref.relation=?relation"
+
+@syntax_goals.coordinated_group_child graph.rule stage=2
+  when="ground.syntax_goal_anchor turn=?turn coordination=?coordination"
+  when="ground.syntax_goal_edge parent=?coordination child=?child relation=?relation"
+  emit="ground.syntax_goal_coordinated_reached ref.turn=?turn ref.coordination=?coordination ref.clause=?child ref.relation=?relation"
+
+@syntax_goals.coordinated_child graph.rule stage=2
+  when="ground.syntax_goal_coordinated_reached turn=?turn coordination=?coordination clause=?parent"
+  when="ground.syntax_goal_edge parent=?parent child=?child relation=?relation"
+  emit="ground.syntax_goal_coordinated_reached ref.turn=?turn ref.coordination=?coordination ref.clause=?child ref.relation=?relation"
+
+@syntax_goals.coordinated_candidate graph.rule stage=5
+  when="ground.syntax_goal_input turn=?turn all.current=?current"
+  when="ground.syntax_goal_anchor turn=?turn coordination=?coordination"
+  collect="ground.syntax_goal_coordinated_form coordination=?coordination project=clause as=?requests"
+  collect="ground.syntax_goal_coordinated_matrix_form coordination=?coordination project=clause as=?matrix_forms"
+  collect="ground.syntax_goal_coordinated_reached turn=?turn coordination=?coordination project=clause as=?owned"
+  collect="ground.syntax_goal_coordinated_reached turn=?turn coordination=?coordination project=relation as=?edges"
+  collect="ground.syntax_goal_coordinated_relation coordination=?coordination project=relation as=?internal"
+  emit="sem.coordinated_goal_candidate ref.turn=?turn refs.current=?current ref.coordination=?coordination refs.request_form_clause=?requests refs.matrix_form_clause=?matrix_forms refs.scoped_clause=?owned refs.dependent_relation=?edges refs.coordination_relation=?internal status=partial illocution=unknown activation=unresolved"
+
+@syntax_goals.coordinated_goal graph.rule stage=6
+  when="sem.coordinated_goal_candidate id=?candidate turn=?turn coordination=?coordination"
+  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.coordination=?coordination"
+
+# Direct nominal relations on a uniquely owned member's grammatical port
+# are native witnesses. They carry no additional semantic role or force.
+@syntax_goals.coordinated_subject graph.rule stage=3
+  when="ground.syntax_goal_coordinated_reached coordination=?coordination clause=?clause"
+  when="syntax.clause id=?clause subject=?nominal"
+  emit="ground.syntax_goal_coordinated_port ref.coordination=?coordination ref.clause=?clause ref.nominal=?nominal"
+
+@syntax_goals.coordinated_complement graph.rule stage=3
+  when="ground.syntax_goal_coordinated_reached coordination=?coordination clause=?clause"
+  when="syntax.clause id=?clause complement=?nominal"
+  emit="ground.syntax_goal_coordinated_port ref.coordination=?coordination ref.clause=?clause ref.nominal=?nominal"
+
+@syntax_goals.coordinated_nominal_relation graph.rule stage=4
+  when="ground.syntax_goal_coordinated_port coordination=?coordination clause=?clause nominal=?nominal"
+  when="syntax.nominal id=?nominal"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  when="syntax.relation id=?relation from=?nominal to=?target"
+  when="syntax.nominal id=?target"
+  emit="ground.syntax_goal_coordinated_relation ref.coordination=?coordination ref.relation=?relation"
