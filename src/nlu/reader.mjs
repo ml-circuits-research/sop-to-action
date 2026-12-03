@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, parseSop } from '../core/sop.mjs';
 import { sourceEnvelopeProjection } from './source-envelope.mjs';
+import { pinModelDirectory } from './model-provenance.mjs';
 
 const ABBREVS = new Set(['dr.', 'mr.', 'ms.', 'mrs.', 'prof.', 'st.', 'jr.', 'sr.', 'inc.', 'vs.', 'u.s.', 'e.g.', 'i.e.', 'etc.']);
 
@@ -150,6 +151,7 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
   const nluPkg = await import(fileURLToPath(new URL('../../../soplang-nlu/lib/index.mjs', import.meta.url)));
 
   let chosenStrategy;
+  let readerModel;
   let actualName = strategy;
 
   if (strategy === 'spacy') {
@@ -160,7 +162,12 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
     chosenStrategy = mod.rvss;
   } else if (strategy === 'brainvss') {
     const mod = await import(fileURLToPath(new URL('../../../soplang-nlu/strategies/brainvss/index.mjs', import.meta.url)));
-    chosenStrategy = mod.brainvss;
+    const model = pinModelDirectory(process.env.SOP_NLU_BRAINVSS_MODEL ?? mod.installedModel);
+    readerModel = model.identity;
+    chosenStrategy = {
+      ...mod.brainvss,
+      open: (options) => mod.brainvss.open({ ...options, modelPath: model.path }),
+    };
   } else {
     const mod = await import(fileURLToPath(new URL('../../../soplang-nlu/strategies/hmm-rules/index.mjs', import.meta.url)));
     chosenStrategy = mod.hmmRules;
@@ -175,7 +182,7 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
       const t0 = performance.now();
       const { status: envelopeStatus, admission } = sourceEnvelopeProjection(text);
       if (envelopeStatus === 'quarantined') {
-        return syntaxProposalResult({ status: 'no-match', candidates: [] }, { text, engine: actualName, ms: performance.now() - t0 });
+        return syntaxProposalResult({ status: 'no-match', candidates: [] }, { text, engine: actualName, ...(readerModel && { readerModel }), ms: performance.now() - t0 });
       }
       const directive = admission ? String(text).slice(0, admission.directiveEnd) : text;
       const input = normalizeReaderInput(directive);
@@ -188,7 +195,7 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
           error: error instanceof Error ? error.message : String(error),
         };
       }
-      return syntaxProposalResult(proposal, { text, ...input, ...(admission && { admission }), engine: actualName, ms: performance.now() - t0 });
+      return syntaxProposalResult(proposal, { text, ...input, ...(admission && { admission }), ...(readerModel && { readerModel }), engine: actualName, ms: performance.now() - t0 });
     },
     async parseDiscourse(text, firstParse = null) {
       if (sourceEnvelopeProjection(text).status !== 'ordinary') {

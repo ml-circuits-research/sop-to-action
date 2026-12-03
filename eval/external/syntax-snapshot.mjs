@@ -30,7 +30,10 @@ function checkHeader({ version, pool, manifestDigest, percent, sampleSeed, nlu, 
 }
 
 function isParse(entry, version) {
-  return entry && (entry.admission === undefined || (version === SOURCE_ENVELOPE_VERSION && isAdmission(entry.admission))) && (entry.sop === null || typeof entry.sop === 'string')
+  const model = entry?.readerModel;
+  const validModel = model === undefined || (model && typeof model.name === 'string' && model.name.length > 0
+    && typeof model.sha256 === 'string' && /^[a-f0-9]{64}$/u.test(model.sha256));
+  return validModel && entry && (entry.admission === undefined || (version === SOURCE_ENVELOPE_VERSION && isAdmission(entry.admission))) && (entry.sop === null || typeof entry.sop === 'string')
     && typeof entry.status === 'string' && entry.status.length > 0
     && Number.isSafeInteger(entry.candidates) && entry.candidates >= 0 && entry.candidates <= 0xffffffff;
 }
@@ -70,6 +73,7 @@ export function recordingSyntaxReader(reader, selected) {
       const parsed = await reader.parse(text);
       const entry = { sop: parsed.sop ?? null, status: parsed.status, candidates: parsed.candidates?.length ?? parsed.candidateCount };
       if (parsed.admission !== undefined) entry.admission = { ...parsed.admission };
+      if (parsed.readerModel !== undefined) entry.readerModel = { ...parsed.readerModel };
       if (!isParse(entry, SOURCE_ENVELOPE_VERSION)) throw new Error('Invalid reader response for syntax snapshot');
       parses.push(entry);
       return parsed;
@@ -97,7 +101,8 @@ export function replaySyntaxReader(snapshot, selected, binding) {
   }
   if (snapshot.parses.length !== selectedTurns(selected).length) throw new Error('Syntax snapshot turn count mismatch');
   return orderedReader(snapshot.reader, selected, async (_text, offset) => {
-    const { sop, status, candidates, admission } = snapshot.parses[offset];
-    return { sop, status, candidateCount: candidates, ...(admission && { admission: { ...admission } }) };
+    const { sop, status, candidates, admission, readerModel } = snapshot.parses[offset];
+    return { sop, status, candidateCount: candidates, ...(admission && { admission: { ...admission } }),
+      ...(readerModel && { readerModel: { ...readerModel } }) };
   });
 }
