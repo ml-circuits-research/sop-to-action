@@ -19,7 +19,7 @@ In a measured run BrainVSS admitted one candidate. The final reply was “Saturn
 | Result → reply circuit | `reply.result` emits a `cnl.render` that references the result and the selected template. |
 | Reply circuit → English | The rendering primitive binds the template to the evidence-backed value. One `chat.reply` retains the result and template references. |
 
-In the interactive CLI, `/debug` explains the **last completed user turn**. Each stage shows its program and defaults, fired rules or operations, and emitted wires. Use `/debug full` for its full input circuit. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md)
+In the interactive CLI, `/debug` explains the **last completed user turn**. Each stage shows its library and strategy ID, catalog fingerprint, rule worlds, fired rules or operations, and emitted wires. Use `/debug full` for its full input circuit. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md)
 
 Text transformations also pass through `effect_verification` after tool execution. Its span-map tool checks the entire original payload and declared output layout before a transformed reply is selected. Eligible factual, arithmetic and literal text answers with presentation obligations also use this stage to verify the complete result value and requested shape. The stage can be empty when no applicable successful result needs verification. Required user effects are SOP wires carried through method selection, lowering and realization. Exact ordered payload preservation differs from whole-string equality because a valid layout can add bullet markers or change separators. [Effect contracts, verification and measured limits](supplied-text.md#required-effects-from-request-to-verified-result)
 
@@ -39,22 +39,7 @@ Run `npm run chat -- --once "What is (12+8)*3-4? Answer with only the number." -
 
 A source-supported surface interpretation can now preserve a parser edge while testing a different local owner. A fused factual name can use an exact occurrence inside the verified content region. Both proofs are reconstructed at planning; the lookup goal retains the occurrence reference. Rooted syntax membership does not discharge the meaning of an extra predicate. [Surface ownership and lexical projection](surface-roles.md)
 
-The running pipeline has twelve stages, in this order.
-
-1. `source_analysis`
-2. `syntax_to_semantics`
-3. `expression_analysis`
-4. `expression_validation`
-5. `syntax_to_plan`
-6. `plan_refinement`
-7. `plan_to_tool`
-8. `tool_execution`
-9. `effect_verification`
-10. `result_to_reply`
-11. `realization`
-12. `session_export`
-
-Expression analysis and validation can emit no evidence on turns that need neither expression parsing nor an independent source check. [Source-backed expression circuits](expression-circuits.md)
+The running pipeline has [twelve declared stages](rewrite-phases.md#the-twelve-installed-phases). The current library registry selects the shared Node reference strategy at each boundary. Expression analysis and validation can emit no evidence on a turn that needs neither expression parsing nor an independent source check. [Source-backed expression circuits](expression-circuits.md)
 
 Source-owned action arguments use the same stage boundaries. SOP frames declare required roles and their mapping to ordered tool inputs. A source-layout tool verifies exact original values, analysis schedules an independent recheck, and validation seals the tuples before planning authorizes a complete application. The numeric operands and quoted text remain separate circuits throughout. [Action argument contracts and validation](action-application.md)
 

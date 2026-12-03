@@ -1,5 +1,30 @@
 # Evaluate a stage and a conversation
 
+## Library refactor verification
+
+The complete repository suite passed 499 tests. On the same working environment, its elapsed time fell from about 275 seconds before shared evaluator caching to 44 seconds afterward. The legacy CLI report stayed byte-for-byte identical across 1,546 cases and all twelve stage aggregates. Coverage also reuses compiled contexts: its measured cached run took 16.6 seconds and produced exactly the same Markdown as the uncached build. These are local observations, not latency guarantees.
+
+The Markdown corpus passed **2,274 of 2,274** isolated cases. Every installed stage has at least 100 cases. The 736 expected-empty results check intentional empty handoffs, including cases where evidence fails to license a write. An empty result can be correct for an isolated boundary.
+
+| Stage | Passing cases |
+| --- | ---: |
+| `source_analysis` | 101 |
+| `syntax_to_semantics` | 100 |
+| `expression_analysis` | 140 |
+| `expression_validation` | 116 |
+| `syntax_to_plan` | 745 |
+| `plan_refinement` | 200 |
+| `plan_to_tool` | 104 |
+| `tool_execution` | 158 |
+| `effect_verification` | 107 |
+| `result_to_reply` | 176 |
+| `realization` | 208 |
+| `session_export` | 119 |
+
+All 16 evaluator tests passed. They cover schema checking, graph assertions, alternative strategies, continuity and timing. Three benchmark-derived chains feed actual intermediate outputs through the declared downstream stages and verify the final CNL reply and evidence links. The paired saved-syntax replay preserved all public replies and statuses across **1,368 turn executions** in the fixed, WildBench and three WildChat cohorts. Required-stage completion remained **46/1,368**. The corpus measures typed transformations with controlled inputs, and the saved-syntax replay measures compatibility on the sampled turns. [Phase and strategy guide](rewrite-phases.md) · [Stage fixtures](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/evaluation/cases) · [Continuity tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/test/benchmark-continuity.test.mjs)
+
+The new controls exposed two contract errors. A reordered parse inventory can leave the source alignment set empty. Expression validation now requires nonempty alignment, reachability and token-use evidence before publishing a complete inventory. An answer projection could also accept a result linked to a lookup step with a different subject. Projection now checks the declared subject, relation, method parameters and producing step together. The independent rejection expectations remain in the Markdown suite. [Expression inventory rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/expression-validation/ir-proof.sop) · [Answer projection roles](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/answer-projection/roles.sop)
+
 ## Source-form presentation composition
 
 Production revision `5a9c24b` reuses the same captured reader outputs and answer gold across 36 live-captured requests and 20 typed requests. The proof checks the complete partition, the ordered source roles, the native result and the selected presentation. Controls that expect safe nonexecution, successful content with an infeasible format, and native-invalid inputs have separate denominators. [Presentation panel and evidence](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/source-presentation-transfer/README.md) · [Source composition contracts](source-regions.md#composing-a-presentation-suffix)
@@ -55,7 +80,7 @@ The offline rescorer loads saved transcripts without the runtime or reader. Acro
 
 ## Earlier iterations
 
-The quoted-data ownership iteration passes **442 tests** and **1,526 intermediate cases** but regresses on a new frozen panel: live delivery **7/20 → 5/20**, typed delivery **3/8 → 1/8**, with **10/10** and **6/6** controls safe. All retained deliveries have independently checked literal-source authority. The older quoted-count case recovers, but both new losses occur before an executable tool. The mixed **1,368-turn** replay retains all public replies and statuses and its **46 complete paths**. [Mechanism, failed transfer, performance and proposed earlier source analysis](literal-ownership.md) · [Frozen evidence and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/literal-owner-transfer)
+The quoted-data ownership iteration passes **442 tests** and **1,526 intermediate cases** but regresses on a new frozen panel: live delivery **7/20 → 5/20**, typed delivery **3/8 → 1/8**, with **10/10** and **6/6** controls safe. All retained deliveries have independently checked literal-source authority. The older quoted-count case recovers, but both new losses occur before an executable tool. The mixed **1,368-turn** replay retains all public replies and statuses and its **46 complete paths**. [Measured ownership transfer and limits](literal-ownership.md) · [Frozen evidence and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/literal-owner-transfer)
 
 The action-argument iteration adds one SOP role interpreter shared by arithmetic and literal text counting. The independent 27-turn panel improves exact delivery **4/18 → 7/18**, with **9/9** controls safe. Arithmetic rises **1/10 → 4/10**; count stays **3/8**, with one gain and one lost quoted-payload case. The independent typed panel improves **4/8 → 6/8**, retaining **5/5** safe controls. The loss and unsupported structures remain explicit. [Mechanism, validation attempts and limitations](action-application.md) · [Frozen inputs, receipts and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/action-role-transfer)
 
@@ -183,14 +208,15 @@ Across the fixed pool, WildBench sample and two WildChat seeds, the paired repla
 ## Isolate an intermediate circuit
 
 ```sh
-npm run eval:stages
-npm run eval:stages -- --stage plan_refinement
-npm run eval:stages -- --case tool_execution/duplicate-value-distinct-sources/harbor
+npm run eval:circuits
+npm run eval:circuits:smoke
+npm run eval:circuits -- --stage plan_refinement
+npm run eval:circuits -- --case tool_execution/duplicate-value-distinct-sources/harbor
 ```
 
-Each fixture supplies SOP input wires, visible stage defaults or additional context, a controlled memory store when needed, and an expected typed output pattern or interruption. The runner loads the same production stage as chat. A fixture may name specific defaults in `withoutDefaults` to isolate a policy intervention. The runner rejects unknown default IDs. The method-preference cases keep the goal and eligible methods fixed while removing, reversing or contradicting the installed preference. It compares semantic fields, cardinality of the output set, reference targets, ordered evidence links and explicit absence assertions. Generated wire identifiers may differ. A failure returns a case ID, exits nonzero and can be reproduced alone. [Fixtures](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/cases.mjs) · [Runner](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/run.mjs)
+Each Markdown fixture supplies separate SOP Context, Request and Result blocks. The runner loads the production stage and opens a fresh controlled store for the case. A fixture may name specific defaults in `withoutDefaults` to isolate a policy intervention. Method-preference cases keep the goal and eligible methods fixed while removing, reversing or contradicting the installed preference. Variant checks compare output cardinality, typed fields, reference topology and declared absences. A constraints case instead checks required and forbidden subgraphs. Generated output IDs may differ. A failure returns its case ID and a nonzero exit status. Smoke mode selects the first case per stage and family. Add `--timing` for separate phase costs and warm-transform latency summaries. `npm run eval:stages` preserves the earlier interface for JavaScript-authored fixtures and runs them through the same evaluator. A comparison across all 1,546 legacy cases preserved their case and stage receipts. [Markdown case and strategy API](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/README.md) · [Markdown runner](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/run.mjs)
 
-The [generated layer inventory](layer-coverage.md) reports the current total for each boundary and lists the scenario families and declarations exercised there. The fixtures check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
+The [generated layer inventory](layer-coverage.md) lists the declarations exercised by its executable fixture snapshot. The [Markdown verification table](#library-refactor-verification) gives the separate Markdown suite counts. The fixtures check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
 
 The pair tests add 168 parameterized cases across 21 families covering grounding, refinement, lowering, independent reads, ordered joins and realization. Four additional whole-turn checks verify the provenance of each branch, a one-sided value change, missing facts and scope boundaries. [Paired comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
 
@@ -217,7 +243,7 @@ The same frozen WildBench sample still produced 16 unsupported turns out of 16. 
 
 ### Connect a stage test to an actual benchmark turn
 
-Run `node --test test/benchmark-trace.test.mjs` to follow “What is Guernica?”, the first turn of the fixed museum conversation. The test starts with its captured BrainVSS syntax and traces all seven boundaries. Under controlled evidence the reply satisfies both benchmark requirements, “Picasso” and “painting”. Remove the description while keeping a same-label year record and the same plan produces a missing result without evidence. This experiment measures propagation of a changed fact. Running the original question live with the installed portable pack produced one BrainVSS candidate, a goal for label `Guernica` and relation `description`, and a `missing` lookup result. The end-to-end benchmark therefore misses its two expected terms on this installation. The controlled intervention localizes that difference to the available lookup evidence. [Benchmark turn](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/museum-label-research/chat.md) · [Executable check](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/benchmark-trace.test.mjs)
+Run `node --test test/benchmark-trace.test.mjs` to follow “What is Guernica?”, the first turn of the fixed museum conversation. The test starts with its captured BrainVSS syntax, checks all twelve stage outcomes and follows the goal, invocation, result and reply references. Under controlled evidence the reply satisfies both benchmark requirements, “Picasso” and “painting”. Remove the description while keeping a same-label year record and the same plan produces a missing result without evidence. This experiment measures propagation of a changed fact. Running the original question live with the installed portable pack produced one BrainVSS candidate, a goal for label `Guernica` and relation `description`, and a `missing` lookup result. The end-to-end benchmark therefore misses its two expected terms on this installation. The controlled intervention localizes that difference to the available lookup evidence. [Benchmark turn](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/museum-label-research/chat.md) · [Executable check](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/benchmark-trace.test.mjs)
 
 ## Computational tasks on the conversation benchmark
 
@@ -310,7 +336,7 @@ The 1% stratified sample with seed `general-transfer-01` contains 200 of the 20,
 | Arithmetic and logic | 28 | 0 | 0 |
 | Conversation | 36 | 0 | 0 |
 
-Live, rescored and paired reports include `stageProgress` for the sample and each corpus category. For each stage, `through` counts turns that reached a nonempty output without an earlier required empty boundary, interruption or missing observation. The advisory `syntax_to_semantics` and `session_export` stages can be empty on a completed request. Their nonempty, empty, interrupted and unobserved counts appear separately under `advisory` for traces that record them. `firstStop` records where required progress ended. A fallback reply can still render after an empty planning stage. It does not add structural coverage. A populated circuit still needs role, reference and semantic assertions. Reader status and stage observations remain separate. Rescoring preserves the recorded stage order or infers it from stored traces when the order is absent. Historical six-stage reports gain no semantic-stage observation.
+Live, rescored and paired reports include `stageProgress` for the sample and each corpus category. For each stage, `through` counts turns that reached a nonempty output without an earlier required empty boundary, interruption or missing observation. The declared advisory stages can be empty on a completed request. Their nonempty, empty, interrupted and unobserved counts appear separately under `advisory` for traces that record them. The current pipeline treats the four source and semantics stages, effect verification and session export as advisory, with a conditional effect-evidence requirement for a successful reshape. `firstStop` records where required progress ended. A fallback reply can still render after an empty planning stage. It does not add structural coverage. A populated circuit still needs role, reference and semantic assertions. Reader status and stage observations remain separate. Rescoring preserves the recorded stage order or infers it from stored traces when the order is absent. Historical six-stage reports gain no semantic-stage observation.
 
 Use the structural profile to distinguish absent grammar from empty grounding. It verifies the snapshot checksum, reader and ordered turn identity against the saved report and prints only aggregates.
 

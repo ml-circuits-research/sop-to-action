@@ -4,9 +4,19 @@ title: Refactoring plan
 
 # Refactoring plan
 
-Status: proposed architecture, not an implemented replacement runtime. This document records the user's clarification-last policy: clarification is the last response to an unresolved interpretation, after using local context, session memory, knowledge, and reasonable explicit assumptions. The existing runtime remains the baseline. Implementation is paused; writing this plan does not resume it.
+Status: implementation resumed. The first increment extracts the existing runtime into libraries and adds independently executable circuit cases; it does not implement the general completion and planning algorithms proposed below. Clarification remains the last response to an unresolved interpretation, after using local context, session memory, knowledge, and reasonable explicit assumptions.
 
 The target is a system whose behavior improves through SOP knowledge, methods, rules, and preferences across task families. Extracting the current vertical handlers into folders would not achieve that target. Each library must implement a reusable transformation over typed partial circuits and demonstrate transfer beyond its development examples.
+
+## Implemented baseline and remaining cutover
+
+The Node kernel, native semantics and execution operations, realization, knowledge providers, and session-frame export now live under `libs/`. Compatibility exports preserve existing entry points. Planning and lowering own declared SOP stages; their reference implementation is the shared Node rewriting kernel, not a newly implemented HTN planner. `libs/completion` contains retrieval and identity primitives but owns no installed completion stage. The composition adapter remains `src/runtime/program.mjs`.
+
+Strategies share the installed input/output type signatures. A strategy can replace its owned SOP rule, context, or binding worlds, or supply a trusted scheduler whose patches must pass structural replay and schema checks. A genuine opt-in planning example chooses a different declared method for the same capital goal. The default remains the Node reference: one alternative example is insufficient evidence to select a new global default. Per-turn traces identify both the library and configured strategy; the catalog fingerprint identifies SOP assets, not the JavaScript implementation.
+
+There are 2,274 Markdown cases across all twelve installed boundaries, with at least 100 at each. Their Context, Request, and Result sections contain SOP circuits. Cases support multiple exact or partial-pattern variants; opt-in required/forbidden constraints can admit outputs outside the listed examples. Of these cases, 736 expect an empty public output and are controls rather than successful task coverage. Three linked benchmark scenarios also execute as real chains, carrying actual outputs rather than injecting intermediate expected results.
+
+The comparable saved-syntax replay is unchanged: 46 complete paths out of 1,368 turns, with no public outcome or response changes after extraction. The repository suite passes 499 tests; reusing compiled stage contexts reduced the observed local full-suite time from about 275 to 44 seconds. General abductive completion, durable revisable conversation memory, recursive cross-capability planning, and evidence-based strategy selection remain to be implemented. An all-green fixture suite does not establish those capabilities. [Installed phases](docs/rewrite-phases.md) · [Case format and runner](libs/evaluation/README.md)
 
 ## Decision: one repository, independently testable libraries
 
@@ -265,6 +275,6 @@ Commit and push each validated documentation, extraction, or implementation phas
 
 ## What this plan does not claim
 
-The libraries, new schemas, generic abductive controller, recursive planner, and alternative engines described here are not implemented by this document. The existing Node rewriting kernel is reusable infrastructure; it is not proof of general semantic reasoning. Mass importing facts alone cannot supply missing lexical semantics, methods, or primitive capabilities.
+The extracted reference libraries and fixture runner implement the baseline described above. The proposed partial-hypothesis schemas, generic abductive controller, recursive planner, and alternative engines are not implemented merely by this document. The existing Node rewriting kernel is reusable infrastructure; it is not proof of general semantic reasoning. Mass importing facts alone cannot supply missing lexical semantics, methods, or primitive capabilities.
 
-The next implementation milestone is the common circuit contract and independent fixture harness, followed by memory-backed general completion. It is not another narrowly patched chatbot example.
+The next behavioral milestone is the common partial-circuit contract and memory-backed general completion, measured independently of the extracted baseline. It is not another narrowly patched chatbot example.

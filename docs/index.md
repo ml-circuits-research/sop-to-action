@@ -6,7 +6,7 @@ title: Olivaw
 
 Olivaw turns a supported English question into a circuit of typed SOP Lang wires. A factual question can retrieve one sourced value. A bare comparison can retrieve two descriptions independently and join the results in the requested order. An explicit categorical comparison can compare two sourced graph values by country or birthplace. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
 
-The sole future implementation plan is [refactory_plan.md](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md).
+The [twelve-phase guide](rewrite-phases.md) describes the installed input and output roles, library strategies, context limits, and typed evaluation. The [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md) records the proposed architecture beyond the shipping system.
 
 For an end-to-end example, follow an English request to summarize a pasted passage through a shared semantic directive, its sentence-count constraint, tool results and the actual chat reply. The same source contract also supplies wording edits. [Validating supplied text stage by stage](supplied-text.md)
 
@@ -18,7 +18,7 @@ Expression parsing now has separate neutral analysis, source/tree validation and
 
 Imperative arithmetic and literal counting share source-owned argument roles, independent layout checks and validated tool input order. [Source-backed action arguments](action-application.md)
 
-Quoted-data ownership now has shared field and structural proofs for count, repeat and reverse. Its independent evaluation exposes admission regressions and motivates earlier source-region analysis. [Quoted-data ownership and measured limits](literal-ownership.md)
+Quoted-data ownership now has shared field and structural proofs for count, repeat and reverse. Its independent evaluation records the admission regressions measured before source-first analysis. [Quoted-data ownership and measured limits](literal-ownership.md)
 
 The twelve-stage runtime scans quote boundaries before semantic interpretation. Declared SOP forms can ground quoted Repeat, Reverse and Count with a supported presentation suffix, including turns with an empty reader result. [Source regions and verification](source-regions.md) · [Worked presentation trace](architecture.md#format-a-quoted-action-without-reader-syntax)
 
@@ -48,7 +48,7 @@ Use the [wire reference](wire-reference.md) alongside the trace. It lists every 
 | --- | --- | --- |
 | 1. Install the knowledge | Sources, licenses, schema validation, SQLite and in-memory fixtures | Look up a record and follow an identified graph edge. [Knowledge guide](knowledge.md) |
 | 2. Trace a turn | The reader, goal, plan, invocation, evidence and English reply for one question | Run the Saturn example and inspect the fired rules in the debugger. [Worked trace](architecture.md) |
-| 3. Test a translation | Read a production SOP rule, its input bindings, output references and eligibility conditions | Change the goal or the method in isolation. [Transformation contracts](circuit-transformations.md) |
+| 3. Test a translation | Read a production SOP rule and the typed input and output contracts for its stage | Replay a Markdown case or compare available strategies on the same case. [Rewrite phases](rewrite-phases.md) · [Transformation contracts](circuit-transformations.md) |
 | 4. Inspect measured rule experiments | Guard induction, output-field induction, and installed object-port factoring | [Measured results](rule-experiments.md) |
 | 5. Measure progress | Stage tests, a repeatable dialogue sample, observable reply checks and unscored turns | Locate the first incorrect boundary, then replay through the delivered reply. [Evaluation](evaluation.md) |
 

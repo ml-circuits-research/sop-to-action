@@ -2,7 +2,7 @@
 
 A translation method is SOP knowledge describing how to replace an obligation in one circuit with a connected fragment in the next schema. Executing the fragment must satisfy the original obligation under the same effective constraints, or produce a typed outcome explaining what is missing. Method selection and action execution are separate decisions. Selecting a retrieval action establishes a plan. The source records appear when the action runs.
 
-This guide describes the installed transformation contracts. Future changes are consolidated in the [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md).
+The [rewrite phases](rewrite-phases.md) show where these contracts run and which library owns each stage. The [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md) records proposals beyond the installed contracts.
 
 ## What executes today
 
@@ -45,7 +45,7 @@ Changing an action's requirements, effects, or priority can change the plan on t
 
 Record lookup has two selection tiers. Explicit categorical criteria require a unique scoped graph method with a predicate and subject namespace. The installed rules record eligible candidates, tier dominance, survivors, selection, and bound steps. A selection is absent when the surviving candidate is not unique. [Installed refinement rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-refinement/rules.sop)
 
-The wave executor exposes bounded blockage-policy hooks. The production stage declarations do not currently install a general method-repair policy.
+The wave executor exposes bounded blockage-policy hooks. The installed reference methods fail or report unresolved conditions according to their declared rules. The opt-in graph method fixture uses a replacement refinement world for a closed property goal while preserving the refinement boundary. [Strategy contract and conformance](rewrite-phases.md#strategy-contract-and-conformance)
 
 ## A comparison across the boundaries
 
@@ -58,7 +58,7 @@ An explicit criterion such as mass needs a grounded property, compatible typed v
 
 ## Acceptance for a transformation
 
-Supply an input circuit, the visible context and an expected output pattern. Check wire types, joins, role bindings, inherited constraints, evidence and blockers independently of generated IDs and declaration order. Run a transfer case with different entities, a negative case with one unmet precondition, and an intervention that changes just one operand, evidence item or preference. Replay the firing trace. For methods with alternatives, also check the rejected candidate, tie behavior and the bound on repeated repair. The decisive assertion is whether the resulting action circuit computes the requested relation or transformation on controlled inputs.
+The Markdown runner checks separately authored input, context and expected output. Exact and pattern variants assert graph cardinality, bindings and references across generated output addresses. An admissibility case can require specified bindings and forbid a contradictory subgraph while accepting other valid output. Replay checks support structural custody. Independent expected circuits test whether the transformation computes the requested relation or effect. [Isolated, admissible and chained fixtures](rewrite-phases.md#isolated-circuits-admissible-results-and-chained-tests)
 
 Completed induction and factoring measurements are recorded in [rule experiments](rule-experiments.md).
 
