@@ -24,6 +24,8 @@
   prefix="please" layout_policy=$nlu.layout.passage max_header=256 activation=separator
   opener_frame=$nlu.nominal.summary.this opener_frame=$nlu.nominal.summary.following opener_frame=$nlu.nominal.summary.determined
   opener_frame=$nlu.nominal.bullets.this opener_frame=$nlu.nominal.bullets.following opener_frame=$nlu.nominal.bullets.determined
+  opener_frame=$nlu.nominal.measured_bullets.this opener_frame=$nlu.nominal.measured_bullets.following opener_frame=$nlu.nominal.measured_bullets.determined
+  opener_frame=$nlu.nominal.bullet_quantity.this opener_frame=$nlu.nominal.bullet_quantity.following opener_frame=$nlu.nominal.bullet_quantity.determined
 
 @nlu.nominal.summary.this nlu.opener_frame
   slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.summary_size slot=$nlu.nominal.summary slot=$nlu.nominal.of slot=$nlu.nominal.this
@@ -33,11 +35,25 @@
   slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.summary_size slot=$nlu.nominal.summary slot=$nlu.nominal.of slot=$nlu.nominal.the slot=$nlu.nominal.source
 
 @nlu.nominal.bullets.this nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet_size slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.this
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet_size slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.this
 @nlu.nominal.bullets.following nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet_size slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.the slot=$nlu.nominal.following
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet_size slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.following
 @nlu.nominal.bullets.determined nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet_size slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.the slot=$nlu.nominal.source
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet_size slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.source
+
+@nlu.nominal.measured_bullets.this nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.measure slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.this
+@nlu.nominal.measured_bullets.following nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.measure slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.following
+@nlu.nominal.measured_bullets.determined nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.measure slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.source
+
+@nlu.nominal.bullet_quantity.this nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit slot=$nlu.nominal.from slot=$nlu.nominal.this
+@nlu.nominal.bullet_quantity.following nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit slot=$nlu.nominal.from slot=$nlu.nominal.the slot=$nlu.nominal.following
+@nlu.nominal.bullet_quantity.determined nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit slot=$nlu.nominal.from slot=$nlu.nominal.the slot=$nlu.nominal.source
 
 @nlu.nominal.recipient nlu.marker_slot token="me" optional=true
 @nlu.nominal.with nlu.marker_slot token="with" optional=true
@@ -56,6 +72,19 @@
 @nlu.nominal.bullet_size nlu.marker_slot numeric_suffix="-bullet"
   token="one-bullet" token="two-bullet" token="three-bullet" token="four-bullet" token="five-bullet" token="six-bullet" token="seven-bullet" token="eight-bullet" token="nine-bullet" token="ten-bullet"
   token="eleven-bullet" token="twelve-bullet" token="thirteen-bullet" token="fourteen-bullet" token="fifteen-bullet" token="sixteen-bullet" token="seventeen-bullet" token="eighteen-bullet" token="nineteen-bullet" token="twenty-bullet"
+
+@nlu.nominal.bullet nlu.marker_slot token="bullet"
+@nlu.nominal.bullet_source nlu.marker_slot token="of" token="from"
+@nlu.nominal.from nlu.marker_slot token="from"
+@nlu.nominal.exact nlu.marker_slot token="exactly" optional=true
+@nlu.nominal.quantity_unit nlu.marker_slot token="point" token="points" token="item" token="items" token="bullet" token="bullets"
+@nlu.nominal.cardinal nlu.marker_slot numeric_suffix=""
+  token="one" token="two" token="three" token="four" token="five" token="six" token="seven" token="eight" token="nine" token="ten" token="eleven" token="twelve" token="thirteen" token="fourteen" token="fifteen" token="sixteen" token="seventeen" token="eighteen" token="nineteen" token="twenty"
+@nlu.nominal.measure nlu.marker_slot numeric_suffix="-point" numeric_suffix="-item"
+  token="one-point" token="two-point" token="three-point" token="four-point" token="five-point" token="six-point" token="seven-point" token="eight-point" token="nine-point" token="ten-point"
+  token="eleven-point" token="twelve-point" token="thirteen-point" token="fourteen-point" token="fifteen-point" token="sixteen-point" token="seventeen-point" token="eighteen-point" token="nineteen-point" token="twenty-point"
+  token="one-item" token="two-item" token="three-item" token="four-item" token="five-item" token="six-item" token="seven-item" token="eight-item" token="nine-item" token="ten-item"
+  token="eleven-item" token="twelve-item" token="thirteen-item" token="fourteen-item" token="fifteen-item" token="sixteen-item" token="seventeen-item" token="eighteen-item" token="nineteen-item" token="twenty-item"
 
 # The marker slots identify material to place in the document.
 # The legacy phrases validate historical replay geometry only.

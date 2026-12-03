@@ -51,12 +51,12 @@ function loadBoundaries() {
   if (!ok) throw new Error('Invalid source envelope declaration: ' + JSON.stringify(violations[0]));
   const slotsById = new Map(wires.filter(({ type }) => type === 'nlu.marker_slot').map((wire) => {
     const tokens = attrValues(wire, 'token');
-    const numericSuffix = attrFirst(wire, 'numeric_suffix');
+    const numericSuffixes = attrValues(wire, 'numeric_suffix');
     if (!tokens.every((word) => slotToken.test(word) && word === word.toLowerCase()) ||
-        (numericSuffix !== undefined && (!compoundSuffix.test(numericSuffix) || numericSuffix !== numericSuffix.toLowerCase()))) {
+        !numericSuffixes.every(suffix => suffix === '' || (compoundSuffix.test(suffix) && suffix === suffix.toLowerCase()))) {
       throw new Error('Invalid source marker token class: ' + wire.id);
     }
-    const patterns = numericSuffix === undefined ? tokens : [...tokens, '[1-9][0-9]?' + numericSuffix];
+    const patterns = [...tokens, ...numericSuffixes.map(suffix => '[1-9][0-9]?' + suffix)];
     return [wire.id, { patterns, optional: attrFirst(wire, 'optional') === 'true' }];
   }));
   const framesById = new Map(wires.filter(({ type }) => type === 'nlu.opener_frame').map((wire) => [

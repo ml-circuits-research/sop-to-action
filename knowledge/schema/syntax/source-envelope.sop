@@ -24,7 +24,7 @@
 
 @nlu.marker_slot core.type of=nlu.marker_slot closed=true
 @nlu.marker_slot.token core.slot of=nlu.marker_slot key=token kind=string many=true required=true
-@nlu.marker_slot.numeric_suffix core.slot of=nlu.marker_slot key=numeric_suffix kind=string
+@nlu.marker_slot.numeric_suffix core.slot of=nlu.marker_slot key=numeric_suffix kind=string many=true
 @nlu.marker_slot.optional core.slot of=nlu.marker_slot key=optional kind=boolean
 
 @turn.passage core.type of=turn.passage closed=true

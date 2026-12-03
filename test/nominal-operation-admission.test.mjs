@@ -52,6 +52,41 @@ test('unrelated give and provide requests do not claim the supplied-source bound
   });
 });
 
+test('measured bullet-list frames admit compound and separate quantities without consuming the header', () => {
+  for (const [directive, separator] of [
+    ['Give me a two-item bullet list of the notice', ': '],
+    ['Provide me with a two-point bullet list from this text', '\n'],
+    ['Can you provide a 71-point bullet list of the following report', '?\r\n'],
+    ['Please give a bullet list of exactly three points from the following notice', ':\r\n'],
+    ['Give me a bullet list of 23 items from the report below', ': '],
+    ['Give me a bullet list of three bullets from this', ':\t'],
+  ]) {
+    const text = directive + separator + payload;
+    const { status, admission } = sourceEnvelopeProjection(text);
+    assert.equal(status, 'bounded', directive);
+    assert.equal(admission.boundary, 'nlu.envelope.nominal_operation');
+    assert.equal(text.slice(0, admission.directiveEnd), directive);
+    assert.equal(text.slice(admission.passageStart, admission.passageEnd), payload);
+    assert.deepEqual(verifySourceEnvelope(text, admission), admission);
+  }
+});
+
+test('quantity words and a delimiter alone do not establish the bullet-list source frame', () => {
+  for (const directive of [
+    'Give me a two-item list of the report',
+    'Give me a two-point list of the report',
+    'Give me a two-sentence bullet list of this report',
+    'Give me a bullet list of exactly three quotations from the following',
+    'Give me a bullet list of exactly three points about France',
+    'Give me a bullet list of exactly three points from Europe',
+    'Give me a bullet list of at most three points from this report',
+    'Give me a bullet list of 0 points from this report',
+    'Give me a 100-point bullet list of this report',
+  ]) {
+    assert.deepEqual(sourceEnvelopeProjection(directive + ': ' + payload), { status: 'ordinary' }, directive);
+  }
+});
+
 test('existing summary, editing, reshape and document snapshots preserve their source bounds', () => {
   for (const [directive, sourceDirective, boundary] of [
     ['Summarize this passage', 'Summarize this passage', 'extract'],
