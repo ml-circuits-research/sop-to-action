@@ -24,8 +24,8 @@
   binding_world=surface-occurrence/bindings.sop internal_type=tool.project_surface_occurrence output_type=tool.surface_occurrence_result
   diagnostic_type=ground.surface_path_conflict
   rule_world=syntax-to-semantics/answer-obligation.sop rule_world=answer-projection/interpretation.sop internal_type=ground.answer_shape binding_world=syntax-to-semantics/answer-bindings.sop
-  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-projection.sop
-  input_type=sem.answer_policy input_type=sem.answer_kind input_type=tool.request_region_policy input_type=tool.answer_projection_profile
+  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/request-region.sop
+  input_type=sem.answer_policy input_type=sem.answer_kind input_type=tool.request_region_policy
   internal_type=ground.answer_port internal_type=ground.answer_payload internal_type=tool.request_region
   output_type=sem.answer_obligation output_type=tool.request_region_result
   rule_world=session-history/availability.sop input_type=session.history_view input_type=session.history_boundary
@@ -148,7 +148,7 @@
   rule_world=answer-projection/content-region.sop
   rule_world=syntax-to-plan/surface-relation.sop
   context_world=preferences/defaults/answer-obligation.sop
-  context_world=preferences/defaults/answer-projection.sop
+  context_world=preferences/defaults/request-region.sop
   context_world=preferences/defaults/expression-grammar.sop
   context_world=preferences/defaults/surface-relation.sop
   binding_world=expression-analysis/bindings.sop preference_world=defaults/expression-analysis.sop
@@ -166,7 +166,6 @@
   input_type=syntax.coordination
   input_type=syntax.nominal
   input_type=syntax.relation
-  input_type=tool.answer_projection_profile
   input_type=tool.request_region
   input_type=tool.request_region_policy
   input_type=tool.request_region_result
@@ -379,9 +378,9 @@
   diagnostic_type=ground.nominal_projection diagnostic_type=ground.surface_path_conflict
   rule_world=syntax-to-plan/answer-obligation.sop rule_world=answer-projection/content-region.sop rule_world=answer-projection/interpretation.sop
   internal_type=ground.answer_shape internal_type=ground.answer_port internal_type=ground.answer_payload
-  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-projection.sop
+  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/request-region.sop
   input_type=sem.answer_obligation input_type=tool.request_region_result input_type=tool.request_region input_type=sem.answer_kind input_type=exec.receipt
-  input_type=sem.answer_policy input_type=tool.request_region_policy input_type=tool.answer_projection_profile
+  input_type=sem.answer_policy input_type=tool.request_region_policy
   internal_type=ground.answer_lookup_residual internal_type=ground.answer_scope internal_type=ground.answer_clause_anchor internal_type=ground.answer_input internal_type=ground.answer_query_fragment
   diagnostic_type=ground.answer_scope
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
@@ -787,6 +786,7 @@
   input_schema=result output_schema=verified_result
   rule_world=answer-projection/roles.sop
   context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-capability.sop context_world=preferences/defaults/answer-projection.sop
+  context_world=preferences/defaults/request-region.sop
   input_type=ground.answer_scope input_type=sem.answer_obligation input_type=sem.answer_kind input_type=sem.answer_policy input_type=graph.value_class
   input_type=plan.answer_capability input_type=tool.answer_projection_profile input_type=tool.request_region_policy
   input_type=plan.goal input_type=plan.step input_type=plan.method input_type=tool.result input_type=ground.expression
@@ -841,6 +841,7 @@
   input_type=sem.discourse_act input_type=plan.discourse_goal input_type=plan.discourse_step input_type=plan.discourse_method input_type=tool.template_render input_type=tool.template_result input_type=exec.receipt
   rule_world=answer-projection/roles.sop
   context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-capability.sop context_world=preferences/defaults/answer-projection.sop
+  context_world=preferences/defaults/request-region.sop
   input_type=ground.answer_scope input_type=sem.answer_obligation input_type=sem.answer_kind input_type=sem.answer_policy input_type=graph.value_class
   input_type=plan.answer_capability input_type=tool.answer_projection_profile input_type=tool.request_region_policy
   input_type=plan.goal input_type=plan.step input_type=plan.method input_type=tool.result input_type=ground.expression

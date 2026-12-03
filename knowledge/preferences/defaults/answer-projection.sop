@@ -1,7 +1,3 @@
-@answer.region.punctuation tool.request_region_policy
-  separator="." separator="?" separator="!" separator=";" separator="," separator=":"
-  terminal="." terminal="?" terminal="!"
-
 @answer.profile.lookup tool.answer_projection_profile source_type=tool.result status_field="status" success_status=found value_field="value" serialization=verbatim
 @answer.profile.arithmetic tool.answer_projection_profile source_type=tool.arithmetic_value status_field="status" success_status=found value_field="value" serialization=number
 @answer.profile.text tool.answer_projection_profile source_type=tool.text_result status_field="status" success_status=found value_field="value" serialization=verbatim

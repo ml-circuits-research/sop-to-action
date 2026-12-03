@@ -1,0 +1,3 @@
+@answer.region.punctuation tool.request_region_policy
+  separator="." separator="?" separator="!" separator=";" separator="," separator=":"
+  terminal="." terminal="?" terminal="!"

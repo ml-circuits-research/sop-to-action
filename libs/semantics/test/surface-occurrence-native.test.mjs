@@ -12,7 +12,7 @@ const ref = value => writeVal(value, 'ref');
 const str = value => writeVal(value, 'string');
 const patch = (wire, fields, id = wire.id) => ({ ...wire, id, attrs: { ...wire.attrs, ...fields } });
 const policy = parseSop(readFileSync(new URL(
-  '../../../knowledge/preferences/defaults/answer-projection.sop', import.meta.url), 'utf8'))[0];
+  '../../../knowledge/preferences/defaults/request-region.sop', import.meta.url), 'utf8'))[0];
 
 function fixture({ value = 'Cité 🧰-Nord', gap = '? ', direct = false, close = '', carry = false, usePolicy = policy } = {}) {
   const head = direct ? value : value + gap + 'Render';

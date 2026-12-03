@@ -8,7 +8,7 @@ import { verifyActionLayout } from '../src/action-layout.mjs';
 
 const c = new Circuit();
 const defaultLayout = parseSop(readFileSync(new URL('../../../knowledge/preferences/defaults/action-layout.sop', import.meta.url), 'utf8'))[0];
-const framing = parseSop(readFileSync(new URL('../../../knowledge/preferences/defaults/answer-projection.sop', import.meta.url), 'utf8'))[0];
+const framing = parseSop(readFileSync(new URL('../../../knowledge/preferences/defaults/request-region.sop', import.meta.url), 'utf8'))[0];
 const edit = (wire, attrs) => ({ ...wire, attrs: { ...wire.attrs, ...attrs } });
 const ref = value => writeVal(value, 'ref');
 const str = value => writeVal(value, 'string');

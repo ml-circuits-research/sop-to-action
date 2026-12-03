@@ -6,6 +6,7 @@ import { attrFirst, parseSop, writeVal } from '../../kernel/src/sop.mjs';
 import { lexicalSpans } from '../../../src/nlu/lexical-spans.mjs';
 import { matchesRequestRegion, sliceRequestRegion, verifyAnswerProjection } from '../src/answer-projection.mjs';
 
+const [regionPolicy] = parseSop(readFileSync(new URL('../../../knowledge/preferences/defaults/request-region.sop', import.meta.url), 'utf8'));
 const profiles = parseSop(readFileSync(new URL('../../../knowledge/preferences/defaults/answer-projection.sop', import.meta.url), 'utf8'));
 const ref = value => writeVal(value, 'ref');
 const quote = value => writeVal(value, 'string');
@@ -27,12 +28,11 @@ function region(text, grammar = syntax, keepTail = () => true, boundaryToken) {
   const split = Number(attrFirst(boundary, boundaryToken ? 'last_start' : 'start'));
   const owner = parseSop(grammar).find(wire => wire.id === 'reply');
   const turn = circuit.makeWire('turn', 'turn.input', { text }, { text: 'string' });
-  const policy = profiles.find(wire => wire.id === 'answer.region.punctuation');
   const tail = lexical.filter(wire => (wire.id === boundary.id || Number(attrFirst(wire, 'start')) >= split) && keepTail(wire))
     .sort((left, right) => Number(attrFirst(left, 'start')) - Number(attrFirst(right, 'start')));
-  const inputs = [turn, owner, policy, ...tail];
+  const inputs = [turn, owner, regionPolicy, ...tail];
   const query = circuit.makeWire('region', 'tool.request_region', {
-    turn: turn.id, boundary: boundary.id, owner: owner.id, policy: policy.id, split, side: 'before',
+    turn: turn.id, boundary: boundary.id, owner: owner.id, policy: regionPolicy.id, split, side: 'before',
     boundary_token: boundaryToken, tail: tail.map(wire => wire.id), input: inputs.map(wire => wire.id),
   }, { turn: 'ref', boundary: 'ref', owner: 'ref', policy: 'ref', boundary_token: 'string', tail: 'ref', input: 'ref' });
   return { inputs, query, split, boundary, turn, owner };
