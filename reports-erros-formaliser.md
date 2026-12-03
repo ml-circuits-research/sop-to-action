@@ -8,6 +8,10 @@ The syntax team marked round 1 ready in [handoff `cc7afff`](https://github.com/m
 
 On the 36 public turns originally missing syntax, the greedy reader now returns schema-valid circuits on 7. Those cases leave the missing-reading list and remain open for reading quality. The other 29 still produce no greedy reading. One of the five public structural observations passed its attachment check. Four still show the reported attachment or clause-form issue, including one grammatically plausible ambiguity. Private `O3` stays open and was not replayed. The original receipts, fixture inputs and baselines remain pinned to their historical revisions.
 
+### Later reader API note
+
+The syntax team subsequently documented a new single-reading default at `c1ca223`. It ranks greedy and beam candidates before returning one. Round 1 above measured the greedy-only behavior at `3cc54f4`. Its 29 missing readings describe that pinned configuration. The API note supplies no new case-by-case result on these 36 inputs, so the open case dispositions still use the independently reproduced round. [Pinned upstream API update](https://github.com/ml-circuits-research/soplang-nlu/blob/c5e2171/fixed_failures.md#change-in-the-reader-api-2026-12-03-1630-cet-commit-c1ca223)
+
 ## Open structural observations
 
 | Case | Recorded syntax | Why it was flagged | Evidence |
