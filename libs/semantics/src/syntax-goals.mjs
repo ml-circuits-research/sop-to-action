@@ -15,7 +15,9 @@ const schema = new SchemaValidator([
 ]);
 
 const contextTypes = new Set(['turn.input', 'turn.syntax_input', 'turn.context', 'dialogue.current']);
-const projectionTypes = new Set(['sem.syntax_goal_candidate', 'sem.request_goal', 'sem.interpretation_outcome']);
+const projectionTypes = new Map([
+  ['sem.syntax_goal_candidate', 0], ['sem.request_goal', 1], ['sem.syntax_goal_group', 2], ['sem.interpretation_outcome', 3],
+]);
 const wireFields = new Set(['id', 'type', 'attrs']);
 
 function validate(wires, referenceWires = []) {
@@ -97,7 +99,8 @@ export function interpretSyntaxSemanticGoals(semanticCircuit) {
   }, { turn: 'ref', syntax: 'ref' });
   const goals = run([...syntax, scope], goalRules);
   const interpreted = run([...goals, syntaxInventory], outcomeRules);
-  const projected = run(interpreted, reasonRules).filter(wire => projectionTypes.has(wire.type));
+  const projected = run(interpreted, reasonRules).filter(wire => projectionTypes.has(wire.type))
+    .sort((left, right) => projectionTypes.get(left.type) - projectionTypes.get(right.type) || left.id.localeCompare(right.id));
 
   const expected = admitted.filter(wire => projectionTypes.has(wire.type));
   if (expected.length && !isDeepStrictEqual(expected, projected)) {

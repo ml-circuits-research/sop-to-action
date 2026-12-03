@@ -1,0 +1,203 @@
+{
+  "replay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    }
+  },
+  "projectionDigest": "0a62997c060e3ce8eb36369b7a2bf2efd01c366a127ea3168e36d4876bd3074d",
+  "singleMatrixEvidenceDigest": "f65d1cc34ed004b39e3ecb933110d44b04abf54bfe840bfd8bd44a4df3002947",
+  "all": {
+    "conversations": 631,
+    "turns": 1358,
+    "explicitTypedSelectionMatches": 1358,
+    "rawTurnAttributeRejected": 1358,
+    "suppliedPassageRejected": 1358,
+    "forgedSpanRejected": 1358,
+    "sameNativeClassificationWithoutIdentity": 1358,
+    "outcomes": {
+      "goal_hypotheses": 907,
+      "no_licensed_goal": 427,
+      "missing_syntax": 24
+    },
+    "roots": {
+      "imperative": 643,
+      "interrogative": 487
+    },
+    "abstentions": {
+      "no_independent_request_form": 427,
+      "assistant_turn": 0,
+      "withCoordinatedRequestForms": 117
+    },
+    "scope": {
+      "relationshipUnresolvedTurns": 166,
+      "missingPredicateRoots": 0,
+      "historicalRootsPreserved": 741,
+      "addedRoots": 389
+    },
+    "syntax": {
+      "clauses": 4117,
+      "multiClauseTurns": 881,
+      "requestForms": 1401,
+      "eligibleRequestForms": 1130,
+      "embeddedRequestForms": 17,
+      "coordinatedRequestForms": 254
+    },
+    "unresolvedAtLicensedRoots": {
+      "clauses": 1230,
+      "requestFormClauses": 52,
+      "nativeDependentRelations": 304,
+      "unattachedClauses": 926
+    },
+    "unresolvedAtGroups": {
+      "unattachedClauses": 427,
+      "unattachedRequestForms": 30
+    }
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "explicitTypedSelectionMatches": 340,
+      "rawTurnAttributeRejected": 340,
+      "suppliedPassageRejected": 340,
+      "forgedSpanRejected": 340,
+      "sameNativeClassificationWithoutIdentity": 340,
+      "outcomes": {
+        "goal_hypotheses": 234,
+        "no_licensed_goal": 106,
+        "missing_syntax": 0
+      },
+      "roots": {
+        "imperative": 85,
+        "interrogative": 196
+      },
+      "abstentions": {
+        "no_independent_request_form": 106,
+        "assistant_turn": 0,
+        "withCoordinatedRequestForms": 13
+      },
+      "scope": {
+        "relationshipUnresolvedTurns": 47,
+        "missingPredicateRoots": 0,
+        "historicalRootsPreserved": 187,
+        "addedRoots": 94
+      },
+      "syntax": {
+        "clauses": 634,
+        "multiClauseTurns": 202,
+        "requestForms": 307,
+        "eligibleRequestForms": 281,
+        "embeddedRequestForms": 2,
+        "coordinatedRequestForms": 24
+      },
+      "unresolvedAtLicensedRoots": {
+        "clauses": 152,
+        "requestFormClauses": 4,
+        "nativeDependentRelations": 47,
+        "unattachedClauses": 105
+      },
+      "unresolvedAtGroups": {
+        "unattachedClauses": 5,
+        "unattachedRequestForms": 1
+      }
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "explicitTypedSelectionMatches": 16,
+      "rawTurnAttributeRejected": 16,
+      "suppliedPassageRejected": 16,
+      "forgedSpanRejected": 16,
+      "sameNativeClassificationWithoutIdentity": 16,
+      "outcomes": {
+        "goal_hypotheses": 7,
+        "no_licensed_goal": 9,
+        "missing_syntax": 0
+      },
+      "roots": {
+        "imperative": 7,
+        "interrogative": 3
+      },
+      "abstentions": {
+        "no_independent_request_form": 9,
+        "assistant_turn": 0,
+        "withCoordinatedRequestForms": 1
+      },
+      "scope": {
+        "relationshipUnresolvedTurns": 2,
+        "missingPredicateRoots": 0,
+        "historicalRootsPreserved": 5,
+        "addedRoots": 5
+      },
+      "syntax": {
+        "clauses": 53,
+        "multiClauseTurns": 13,
+        "requestForms": 12,
+        "eligibleRequestForms": 10,
+        "embeddedRequestForms": 0,
+        "coordinatedRequestForms": 2
+      },
+      "unresolvedAtLicensedRoots": {
+        "clauses": 9,
+        "requestFormClauses": 0,
+        "nativeDependentRelations": 2,
+        "unattachedClauses": 7
+      },
+      "unresolvedAtGroups": {
+        "unattachedClauses": 8,
+        "unattachedRequestForms": 0
+      }
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "explicitTypedSelectionMatches": 1002,
+      "rawTurnAttributeRejected": 1002,
+      "suppliedPassageRejected": 1002,
+      "forgedSpanRejected": 1002,
+      "sameNativeClassificationWithoutIdentity": 1002,
+      "outcomes": {
+        "goal_hypotheses": 666,
+        "no_licensed_goal": 312,
+        "missing_syntax": 24
+      },
+      "roots": {
+        "imperative": 551,
+        "interrogative": 288
+      },
+      "abstentions": {
+        "no_independent_request_form": 312,
+        "assistant_turn": 0,
+        "withCoordinatedRequestForms": 103
+      },
+      "scope": {
+        "relationshipUnresolvedTurns": 117,
+        "missingPredicateRoots": 0,
+        "historicalRootsPreserved": 549,
+        "addedRoots": 290
+      },
+      "syntax": {
+        "clauses": 3430,
+        "multiClauseTurns": 666,
+        "requestForms": 1082,
+        "eligibleRequestForms": 839,
+        "embeddedRequestForms": 15,
+        "coordinatedRequestForms": 228
+      },
+      "unresolvedAtLicensedRoots": {
+        "clauses": 1069,
+        "requestFormClauses": 48,
+        "nativeDependentRelations": 255,
+        "unattachedClauses": 814
+      },
+      "unresolvedAtGroups": {
+        "unattachedClauses": 414,
+        "unattachedRequestForms": 29
+      }
+    }
+  },
+  "failures": []
+}

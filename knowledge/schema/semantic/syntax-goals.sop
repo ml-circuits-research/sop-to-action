@@ -20,11 +20,20 @@
 @sem.syntax_goal_candidate.current core.slot of=sem.syntax_goal_candidate key=current kind=ref type=dialogue.current
 @sem.syntax_goal_candidate.clause core.slot of=sem.syntax_goal_candidate key=clause kind=ref type=syntax.clause required=true
 @sem.syntax_goal_candidate.form core.slot of=sem.syntax_goal_candidate key=form kind=atom enum=imperative enum=interrogative required=true
-@sem.syntax_goal_candidate.observed_verb core.slot of=sem.syntax_goal_candidate key=observed_verb kind=string required=true
+@sem.syntax_goal_candidate.observed_verb core.slot of=sem.syntax_goal_candidate key=observed_verb kind=string
+@sem.syntax_goal_candidate.predicate_status core.slot of=sem.syntax_goal_candidate key=predicate_status kind=atom enum=missing
 @sem.syntax_goal_candidate.illocution core.slot of=sem.syntax_goal_candidate key=illocution kind=atom enum=unknown required=true
 @sem.syntax_goal_candidate.unresolved_clause core.slot of=sem.syntax_goal_candidate key=unresolved_clause kind=ref type=syntax.clause many=true
 @sem.syntax_goal_candidate.unattached_clause core.slot of=sem.syntax_goal_candidate key=unattached_clause kind=ref type=syntax.clause many=true
 @sem.syntax_goal_candidate.dependent_relation core.slot of=sem.syntax_goal_candidate key=dependent_relation kind=ref type=syntax.relation many=true
 
 @sem.interpretation_outcome.reason core.slot of=sem.interpretation_outcome key=reason kind=atom
-  enum=competing_clauses enum=no_independent_request_form enum=assistant_turn
+  enum=no_independent_request_form enum=assistant_turn
+
+
+@sem.syntax_goal_group core.type of=sem.syntax_goal_group closed=true
+@sem.syntax_goal_group.turn core.slot of=sem.syntax_goal_group key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@sem.syntax_goal_group.status core.slot of=sem.syntax_goal_group key=status kind=atom enum=relationship_unresolved required=true
+@sem.syntax_goal_group.goal core.slot of=sem.syntax_goal_group key=goal kind=ref type=sem.request_goal required=true many=true
+@sem.syntax_goal_group.unattached_clause core.slot of=sem.syntax_goal_group key=unattached_clause kind=ref type=syntax.clause many=true
+@sem.interpretation_outcome.goal_group core.slot of=sem.interpretation_outcome key=goal_group kind=ref type=sem.syntax_goal_group

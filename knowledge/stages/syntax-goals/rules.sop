@@ -8,11 +8,21 @@
   unless="syntax.coordination conjunct=?clause"
   emit="ground.syntax_goal_matrix ref.turn=?turn ref.clause=?clause form=?form string.verb=?verb"
 
+# An explicit request form can support a partial hypothesis while the
+# formalizer leaves its predicate unspecified.
+@syntax_goals.partial_matrix graph.rule
+  when="ground.syntax_goal_input turn=?turn"
+  when="syntax.clause id=?clause form=?form inside.form=\"imperative interrogative\" count.verb=0 count.ellipsis=0"
+  unless="ground.syntax_goal_input speaker=assistant"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  emit="ground.syntax_goal_matrix ref.turn=?turn ref.clause=?clause form=?form"
+
 # A unique native attachment is evidence about structure, not illocution.
 @syntax_goals.edge graph.rule
+  when="syntax.relation id=?edge from=?parent to=?child count.attachment=0"
   when="syntax.clause id=?parent"
   when="syntax.clause id=?child different.id=?parent"
-  when="syntax.relation id=?edge from=?parent to=?child count.attachment=0"
   unless="syntax.relation to=?child different.id=?edge"
   unless="syntax.coordination conjunct=?child"
   emit="ground.syntax_goal_edge ref.parent=?parent ref.child=?child ref.relation=?edge"
@@ -27,10 +37,35 @@
   emit="ground.syntax_goal_reached ref.turn=?turn ref.matrix=?matrix ref.clause=?child ref.relation=?edge"
 
 @syntax_goals.unattached graph.rule stage=2
-  when="ground.syntax_goal_matrix turn=?turn clause=?matrix"
+  when="ground.syntax_goal_matrix id=?owner turn=?turn clause=?matrix"
   when="syntax.clause id=?clause different.id=?matrix"
   unless="ground.syntax_goal_reached turn=?turn matrix=?matrix clause=?clause"
+  unless="ground.syntax_goal_matrix turn=?turn different.id=?owner"
   emit="ground.syntax_goal_unattached ref.turn=?turn ref.matrix=?matrix ref.clause=?clause"
+
+@syntax_goals.multiple graph.rule stage=2
+  when="ground.syntax_goal_input turn=?turn"
+  collect="ground.syntax_goal_matrix turn=?turn min_count=2 as=?matrices"
+  emit="ground.syntax_goal_multiple ref.turn=?turn"
+
+# When several independent forms are present, a candidate retains its own
+# reachable clauses. Unattached context belongs to the turn, not each root.
+@syntax_goals.unclaimed graph.rule stage=2
+  when="ground.syntax_goal_input turn=?turn"
+  when="syntax.clause id=?clause"
+  unless="ground.syntax_goal_reached turn=?turn clause=?clause"
+  emit="ground.syntax_goal_unclaimed ref.turn=?turn ref.clause=?clause"
+
+@syntax_goals.partial_owned_single graph.rule stage=2
+  when="ground.syntax_goal_matrix id=?owner turn=?turn clause=?matrix count.verb=0"
+  when="syntax.clause id=?clause different.id=?matrix"
+  unless="ground.syntax_goal_matrix turn=?turn different.id=?owner"
+  emit="ground.syntax_goal_partial_owned ref.turn=?turn ref.matrix=?matrix ref.clause=?clause"
+
+@syntax_goals.partial_owned_many graph.rule stage=2
+  when="ground.syntax_goal_matrix turn=?turn clause=?matrix count.verb=0"
+  when="ground.syntax_goal_reached turn=?turn matrix=?matrix clause=?clause different.clause=?matrix"
+  emit="ground.syntax_goal_partial_owned ref.turn=?turn ref.matrix=?matrix ref.clause=?clause"
 
 @syntax_goals.candidate graph.rule stage=3
   when="ground.syntax_goal_input turn=?turn all.current=?current"
@@ -40,6 +75,22 @@
   collect="ground.syntax_goal_unattached turn=?turn matrix=?clause project=clause as=?unattached"
   collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=relation as=?relations"
   emit="sem.syntax_goal_candidate ref.turn=?turn refs.current=?current ref.clause=?clause form=?form string.observed_verb=?verb illocution=unknown refs.unresolved_clause=?unresolved refs.unattached_clause=?unattached refs.dependent_relation=?relations"
+
+@syntax_goals.candidate_multiple graph.rule stage=3
+  when="ground.syntax_goal_input turn=?turn all.current=?current"
+  when="ground.syntax_goal_multiple turn=?turn"
+  when="ground.syntax_goal_matrix turn=?turn clause=?clause form=?form verb=?verb"
+  collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=clause as=?unresolved"
+  collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=relation as=?relations"
+  emit="sem.syntax_goal_candidate ref.turn=?turn refs.current=?current ref.clause=?clause form=?form string.observed_verb=?verb illocution=unknown refs.unresolved_clause=?unresolved refs.dependent_relation=?relations"
+
+@syntax_goals.candidate_partial graph.rule stage=3
+  when="ground.syntax_goal_input turn=?turn all.current=?current"
+  when="ground.syntax_goal_matrix turn=?turn clause=?clause form=?form count.verb=0"
+  collect="ground.syntax_goal_partial_owned turn=?turn matrix=?clause project=clause as=?unresolved"
+  collect="ground.syntax_goal_unattached turn=?turn matrix=?clause project=clause as=?unattached"
+  collect="ground.syntax_goal_reached turn=?turn matrix=?clause different.clause=?clause project=relation as=?relations"
+  emit="sem.syntax_goal_candidate ref.turn=?turn refs.current=?current ref.clause=?clause form=?form predicate_status=missing illocution=unknown refs.unresolved_clause=?unresolved refs.unattached_clause=?unattached refs.dependent_relation=?relations"
 
 @syntax_goals.goal graph.rule stage=4
   when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause"

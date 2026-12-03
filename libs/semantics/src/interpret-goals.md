@@ -16,20 +16,28 @@ the caller must explicitly select native syntax and allowed text-free context
 before calling this strategy.
 
 The [syntax-only rules](../../../knowledge/stages/syntax-goals/rules.sop)
-offer one hypothesis for a unique native imperative or interrogative clause
-with no incoming syntactic relation or clause coordination. Its candidate
-cites the original clause, records the observed syntactic verb and form, and
-has `illocution=unknown`. Other clauses stay in `unresolved_clause`. A unique
-unambiguous native attachment from the matrix or a reached dependent is cited
-in `dependent_relation`. Clauses with no such path also appear in
-`unattached_clause`. This evidence describes syntactic relationships.
-Speaker intent, independent utterance order, quotation that the formalizer
-does not encode, and executable or question-target meaning remain open.
+offer separate hypotheses for native imperative and interrogative clauses
+with no incoming syntactic relation or clause coordination. Each candidate
+cites its clause and records its native form and `illocution=unknown`.
+A supplied verb is recorded as `observed_verb`. A clause with an explicit
+request form and an unspecified verb carries `predicate_status=missing`.
 
-`goal_hypotheses` means a root was emitted. `missing_syntax` means there are
-no native syntax wires, and `no_licensed_goal` distinguishes competing
-clauses, an assistant turn, and the absence of an independent request-form
-clause through its `reason` field.
+A unique unambiguous native attachment from a matrix or reached dependent is
+cited in `dependent_relation`. Those dependents remain semantically unresolved.
+When several independent matrices are present, the outcome cites one
+`sem.syntax_goal_group` with `status=relationship_unresolved`. Each root's
+evidence includes only its own attached clauses. The group retains clauses with
+no verified path to any matrix. With a single root, other clauses are retained
+through `unresolved_clause` and unattached ones also have an
+`unattached_clause` citation. The evidence leaves the relationship between
+independent roots, utterance order, speaker intent, and meanings the
+formalizer did not encode open. Explicit clause coordination stays in the
+native syntax inventory.
+
+`goal_hypotheses` means at least one root was emitted. `missing_syntax`
+means there are no native syntax wires. `no_licensed_goal` distinguishes
+an assistant turn from the absence of an independent request-form clause
+through its `reason` field.
 
 ## Historical diagnostic profiles
 

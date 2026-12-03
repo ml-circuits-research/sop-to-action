@@ -16,9 +16,11 @@ const counters = () => ({
   suppliedPassageRejected: 0, forgedSpanRejected: 0, sameNativeClassificationWithoutIdentity: 0,
   outcomes: { goal_hypotheses: 0, no_licensed_goal: 0, missing_syntax: 0 },
   roots: { imperative: 0, interrogative: 0 },
-  abstentions: { competing_clauses: 0, no_independent_request_form: 0, assistant_turn: 0 },
+  abstentions: { no_independent_request_form: 0, assistant_turn: 0, withCoordinatedRequestForms: 0 },
+  scope: { relationshipUnresolvedTurns: 0, missingPredicateRoots: 0, historicalRootsPreserved: 0, addedRoots: 0 },
   syntax: { clauses: 0, multiClauseTurns: 0, requestForms: 0, eligibleRequestForms: 0, embeddedRequestForms: 0, coordinatedRequestForms: 0 },
   unresolvedAtLicensedRoots: { clauses: 0, requestFormClauses: 0, nativeDependentRelations: 0, unattachedClauses: 0 },
+  unresolvedAtGroups: { unattachedClauses: 0, unattachedRequestForms: 0 },
 });
 const all = counters();
 const byPool = {};
@@ -35,8 +37,13 @@ function count(report, metrics) {
   report.forgedSpanRejected++;
   report.sameNativeClassificationWithoutIdentity++;
   report.outcomes[metrics.status]++;
-  if (metrics.family !== 'none') report.roots[metrics.family]++;
+  for (const [family, count] of Object.entries(metrics.families)) report.roots[family] += count;
   if (metrics.reason) report.abstentions[metrics.reason]++;
+  if (!metrics.roots && metrics.coordinatedRequestForms) report.abstentions.withCoordinatedRequestForms++;
+  if (metrics.grouped) report.scope.relationshipUnresolvedTurns++;
+  report.scope.missingPredicateRoots += metrics.missingPredicates;
+  report.scope.historicalRootsPreserved += Number(Boolean(metrics.historicalMatrix));
+  report.scope.addedRoots += metrics.roots - Number(Boolean(metrics.historicalMatrix));
   report.syntax.clauses += metrics.clauses;
   if (metrics.clauses > 1) report.syntax.multiClauseTurns++;
   report.syntax.requestForms += metrics.requestForms;
@@ -47,6 +54,8 @@ function count(report, metrics) {
   report.unresolvedAtLicensedRoots.requestFormClauses += metrics.unresolvedRequestForms;
   report.unresolvedAtLicensedRoots.nativeDependentRelations += metrics.dependentRelations;
   report.unresolvedAtLicensedRoots.unattachedClauses += metrics.unattachedClauses;
+  report.unresolvedAtGroups.unattachedClauses += metrics.groupUnattached;
+  report.unresolvedAtGroups.unattachedRequestForms += metrics.groupUnattachedRequestForms;
 }
 
 for (const { pool, rows } of conversations) {
@@ -81,8 +90,9 @@ for (const { pool, rows } of conversations) {
       if (!isDeepStrictEqual(input, original)) throw new SyntaxOnlyError('native_input_mutated');
       for (const report of [all, bucket]) count(report, metrics);
       digest.update(ordinal + '\0' + formatSop(actual.circuit.wires) + '\0');
-      if (metrics.eligible === 1 && actual.roots.length) {
-        const candidate = actual.circuit.get(field(actual.roots[0], 'candidate'));
+      if (metrics.historicalMatrix) {
+        const root = actual.roots.find(wire => field(wire, 'clause') === metrics.historicalMatrix);
+        const candidate = actual.circuit.get(field(root, 'candidate'));
         const scope = ['clause', 'form', 'observed_verb', 'illocution', 'unresolved_clause', 'dependent_relation', 'unattached_clause']
           .map(slot => attrValues(candidate, slot).sort());
         singleMatrixDigest.update(JSON.stringify([ordinal, scope]) + '\n');
@@ -98,8 +108,14 @@ if (!metadata) {
 }
 assert.equal(ordinal, conversations.reduce((count, item) => count + item.rows.length, 0));
 const [compressed, unpacked] = readFileSync(new URL('../natural-dialogues/inputs.sha256', import.meta.url), 'utf8').trim().split('\n');
+const singleMatrixEvidenceDigest = singleMatrixDigest.digest('hex');
+if (!metadata && !failures.length) {
+  const reference = JSON.parse(readFileSync(new URL('./single-matrix-receipt.json', import.meta.url), 'utf8'));
+  assert.equal(all.scope.historicalRootsPreserved, reference.all.outcomes.goal_hypotheses);
+  assert.equal(singleMatrixEvidenceDigest, reference.singleMatrixEvidenceDigest);
+}
 console.log(JSON.stringify({
   replay: { conversations: conversations.length, turns: ordinal, ...(metadata ?? { digests: { compressed, unpacked } }) },
-  projectionDigest: digest.digest('hex'), singleMatrixEvidenceDigest: singleMatrixDigest.digest('hex'), all, byPool, failures,
+  projectionDigest: digest.digest('hex'), singleMatrixEvidenceDigest, all, byPool, failures,
 }, null, 2));
 if (failures.length) process.exitCode = 1;

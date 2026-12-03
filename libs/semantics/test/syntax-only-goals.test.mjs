@@ -48,21 +48,42 @@ test('clean semantics rejects source attributes, passages and forged spans witho
   assert.throws(() => interpretSemanticGoals([rawSpan]), unsupportedWire);
 });
 
-test('multiple independent request forms remain unresolved without a wire-order tie breaker', () => {
+test('independent request forms retain their own hypotheses and an unresolved group relationship', () => {
   for (const input of [corpus(command, question), corpus(question, command)]) {
     const result = native(input);
-    assert.equal(result.status, 'no_licensed_goal');
-    assert.equal(field(result.outcome, 'reason'), 'competing_clauses');
-    assert.deepEqual(result.roots, []);
+    assert.equal(result.status, 'goal_hypotheses');
+    assert.deepEqual(result.roots.map(root => field(root, 'clause')).sort(), ['command', 'question']);
+    const group = result.circuit.get(field(result.outcome, 'goal_group'));
+    assert.equal(field(group, 'status'), 'relationship_unresolved');
+    assert.deepEqual(attrValues(group, 'goal').sort(), result.roots.map(root => root.id).sort());
+    assertSameNativeResult(result, interpretSemanticGoals(result.circuit));
   }
   const contextual = native(corpus(description, command));
   assert.equal(field(candidate(contextual), 'clause'), 'command');
   assert.deepEqual(attrValues(candidate(contextual), 'unresolved_clause'), ['description']);
   assert.deepEqual(attrValues(candidate(contextual), 'unattached_clause'), ['description']);
-  for (const incomplete of [
-    corpus('@incomplete syntax.clause form=imperative'),
-    corpus(description, '@incomplete syntax.clause form=imperative verb="Record" ellipsis=$description'),
-  ]) assert.equal(field(native(incomplete).outcome, 'reason'), 'no_independent_request_form');
+  const incomplete = native(corpus('@incomplete syntax.clause form=imperative'));
+  assert.equal(field(candidate(incomplete), 'predicate_status'), 'missing');
+  assert.equal(field(candidate(incomplete), 'observed_verb'), undefined);
+  const ellipsis = native(corpus(description, '@incomplete syntax.clause form=imperative verb="Record" ellipsis=$description'));
+  assert.equal(field(ellipsis.outcome, 'reason'), 'no_independent_request_form');
+});
+
+test('a grouped root owns only its native dependents and the group carries unattached clauses', () => {
+  const result = native(corpus(command, question, description,
+    '@condition syntax.clause form=declarative verb="flashes"',
+    '@edge syntax.relation from=$command to=$condition marker="if"'));
+  const group = result.circuit.get(field(result.outcome, 'goal_group'));
+  assert.deepEqual(attrValues(group, 'unattached_clause'), ['description']);
+  const [commandIndex, questionIndex] = ['command', 'question'].map(id => result.roots.findIndex(root => field(root, 'clause') === id));
+  const commandSlice = result.goalCircuits[commandIndex];
+  const questionSlice = result.goalCircuits[questionIndex];
+  assert.ok(commandSlice.get('condition'));
+  assert.ok(commandSlice.get('edge'));
+  assert.equal(commandSlice.get('question'), null);
+  assert.equal(questionSlice.get('command'), null);
+  assert.equal(questionSlice.get('condition'), null);
+  assert.equal(questionSlice.get(group.id), null);
 });
 
 test('native reported and dependent clauses do not acquire independent roots', () => {
