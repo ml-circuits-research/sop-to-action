@@ -1,0 +1,250 @@
+{
+  "description": "Initial frozen candidate before the generic compatibility correction",
+  "parseDigest": "af87749f33ca9891e7df12071502cdf3f54a046907a1495a83a4d3384f118e0c",
+  "results": [
+    {
+      "id": "division-base",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "12",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "division-format",
+      "format": true,
+      "delivery": true,
+      "status": "found",
+      "reply": "12",
+      "verifiedFormat": true,
+      "sealedExpression": true
+    },
+    {
+      "id": "subtraction-base",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "subtraction-format",
+      "format": true,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "grouping-base",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "6",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "grouping-format",
+      "format": true,
+      "delivery": true,
+      "status": "found",
+      "reply": "6",
+      "verifiedFormat": true,
+      "sealedExpression": true
+    },
+    {
+      "id": "unary-base",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "13",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "unary-format",
+      "format": true,
+      "delivery": true,
+      "status": "found",
+      "reply": "13",
+      "verifiedFormat": true,
+      "sealedExpression": true
+    },
+    {
+      "id": "percentage-base",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "percentage-format",
+      "format": true,
+      "delivery": true,
+      "status": "found",
+      "reply": "9",
+      "verifiedFormat": true,
+      "sealedExpression": true
+    },
+    {
+      "id": "product-base",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "54",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "product-format",
+      "format": true,
+      "delivery": true,
+      "status": "found",
+      "reply": "54",
+      "verifiedFormat": true,
+      "sealedExpression": true
+    },
+    {
+      "id": "unicode-times",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "77",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "subtract-minus",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "-16",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "explicit-precedence",
+      "format": false,
+      "delivery": true,
+      "status": "found",
+      "reply": "34",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    },
+    {
+      "id": "ordered-imperative-divide",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "foreign-operand",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "extra-operand",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "foreign-operation",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "independent-predicate",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "foreign-after-format",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "unrelated-task",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "ambiguous-over",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "ambiguous-grouping",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "ordered-conflict",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "competing-argument-order",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "unit-conversion",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "unit-scope",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "rounding-condition",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "unsupported-precision",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "quoted-operand-mention",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "mentioned-expression",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "quoted-format-command",
+      "format": false,
+      "delivery": false,
+      "status": "unsupported",
+      "reply": "I could not form a supported plan for this request.",
+      "reason": "mentioned-format",
+      "verifiedFormat": false,
+      "sealedExpression": false
+    },
+    {
+      "id": "division-zero",
+      "format": false,
+      "delivery": false,
+      "status": "division_by_zero",
+      "reply": "The expression is undefined because it divides by zero.",
+      "reason": "division-zero",
+      "verifiedFormat": false,
+      "sealedExpression": true
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Evaluate a stage and a conversation
 
+The operator-ownership iteration separates neutral parsing, source/tree validation and SOP arithmetic compilation. On 26 independently frozen live turns, exact positive delivery rises **12/16 → 13/16**, with **8/10** standalone answers retained and eligible verified formatting **4/5 → 5/5**. The one formatting pair without a working baseline remains separate at 0/1. All **10/10** negative controls are safe. The typed panel retains its six delivered positives and four safe negatives. [Architecture, bounds and corrections](expression-circuits.md) · [Frozen evidence](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/operator-ownership-transfer)
+
+All **402 tests** and **1,510 intermediate cases** pass across eleven named stages. Earlier answer/surface panels each gain one verified division answer; all 138 supplied-text/effect cases retain their verdicts. The broad **1,368-turn** replay preserves all public replies and statuses, with 46 complete paths. This is an authored arithmetic gain with no observed broad delivery gain.
+
+
 
 The surface-role iteration passes **386 tests** and **1,504 intermediate cases**. On 23 independently frozen authored turns, all seven standalone requests remain correct, verified formatted delivery rises **3/7 → 4/7**, and all nine negative controls remain safe. The new delivery is factual retrieval with an exact projected owner and complete source-backed label. The previous answer panel rises **0/4 → 1/4** among working paired baselines; its two unproven base pairs remain separate, and its 13 typed cases are unchanged. [Mechanism, attempts and remaining limits](surface-roles.md) · [Frozen evidence and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/surface-role-transfer)
 

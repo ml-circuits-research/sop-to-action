@@ -79,3 +79,18 @@ The validator accepts default spaced aliases, variable whitespace in two-atom al
 - Stricter clause accounting initially lost two earlier calculations with admitted context. Explicit source-backed prelude roles restored them; expressions and prefatory context use separate proofs.
 
 These checks establish correctness under the installed grammar and declared semantics. They do not prove arbitrary English intent or the truth of a newly added semantic map.
+
+
+## Independent measurements
+
+The frozen 26-turn live panel contains ten standalone positives, six formatted positives and ten negative controls. Eight standalone requests deliver in both arms. Of the six formatting requests, five have a working standalone baseline: exact verified delivery rises from 4/5 to 5/5. The other pair remains unproven and scores 0/1 separately. Across all 16 positives, exact delivery rises from 12/16 to 13/16. All ten negatives retain safe behavior, including division by zero. Every delivered candidate passes the original source, neutral AST, validation proof and ordered lowering checks.
+
+The independent 13-circuit panel retains 2/4 standalone and 4/5 formatted deliveries, with all four negative controls safe. Earlier live panels gain one division delivery each: answer obligations 1/4 → 2/4 among eligible pairs, and surface roles 4/7 → 5/7. Their standalone and negative verdicts remain unchanged. All 138 older supplied-text/effect cases retain their pass identities and statuses.
+
+The final 1,368-turn broad replay has 46 complete paths and zero changed public responses or statuses. This measures preservation; the authored panels supply the observed gains. Parser vocabulary, source framing and unsupported imperative argument structures still limit general conversation coverage.
+
+The initial frozen candidate temporarily lost one standalone calculation because query-word fragments were recognized only under formatting. Broad replay also exposed two admitted-context losses. Their initial receipts remain in the report; the generic query/prelude role corrections restore all three. Gold, source snapshots and denominators were unchanged.
+
+In one concurrent local replay, warm p50/p95 per turn were 138.4/317.4 ms, compared with baseline 84.6/139.2 ms. Startup, live reading and scoring are excluded. The stronger proof pipeline costs work; these single runs do not isolate a performance effect from machine load. No LLM judge is used.
+
+[Frozen gold, source/AST receipts and replay commands](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/operator-ownership-transfer)
