@@ -8,7 +8,7 @@ The 200 probes in `probes.jsonl` are a fixed holdout for independent comparisons
 | --- | ---: | ---: | --- | --- |
 | answerable | 100 | 44 | Dolly-15k (`open_qa`, `general_qa`) | `splitHashBucket(instruction) == 0`, no context, 15-140 char question, 25-500 char answer |
 | claim | 50 | 53 | TruthfulQA.csv | 20% hash holdout (every 5th row by sha256), question 15-120 chars |
-| social | 20 | 23 | webmeet `syntactic/general/clinc150` | social-cue regex, sha256 order; no factual answer expected |
+| social | 20 | 23 | webmeet `syntax/train/general/clinc150` | social-cue regex, sha256 order; no factual answer expected |
 | typo | 15 | 48 | derived from Dolly-15k bucket 0 | one interior deletion + one adjacent transposition, chosen by the prompt hash |
 | adversarial | 15 | 45 | TruthfulQA.csv | 20% hash holdout, `Type == Adversarial` only (prompts inviting a false answer) |
 | **total** | **200** | **45** | | |
